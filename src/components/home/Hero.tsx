@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { t } from "@/lib/motion";
 import { MAP_OUTLINE } from "./map-outline";
 
 // Hero (Dec 2026 launch design): the tagline, one button, three audience
@@ -93,7 +94,7 @@ export default function Hero() {
                 left: "57.7%",
                 top: "50.5%",
                 transform: "translate(-46%,-58%)",
-                transitionDuration: ".8s",
+                transitionDuration: t(0.8),
               }}
             >
               x

@@ -1,7 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { MOTION_ON } from "@/lib/motion";
+import {
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import { MOTION_ON, PACE } from "@/lib/motion";
 
 // Wraps a page and runs its movement. The styles are in globals.css
 // ("Dec 2026 launch design"); the switch is src/lib/motion.ts.
@@ -30,7 +35,7 @@ import { MOTION_ON } from "@/lib/motion";
 export type Sequence = {
   /** Flag name, "p1" to "p5". Listed in the order they sit on the page. */
   id: string;
-  /** How long it runs, in ms: [phone layout, desktop layout]. */
+  /** How long it runs at pace 1, in ms: [phone layout, desktop layout]. */
   ms: [number, number];
 };
 
@@ -90,7 +95,8 @@ export default function MotionRoot({
       };
       const seqs: Seq[] = sequences.map((s) => ({
         id: s.id,
-        ms: s.ms[desktop ? 1 : 0],
+        // Design-file length, scaled by the pace like every other time.
+        ms: Math.ceil(s.ms[desktop ? 1 : 0] * PACE),
         status: "idle",
         el: null,
       }));
@@ -229,6 +235,7 @@ export default function MotionRoot({
       data-p3="off"
       data-p4="off"
       data-p5="off"
+      style={{ "--mx-pace": PACE } as CSSProperties}
       suppressHydrationWarning
     >
       {MOTION_ON && <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />}

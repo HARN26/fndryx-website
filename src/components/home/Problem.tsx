@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { t } from "@/lib/motion";
 
 // The problem (Dec 2026 launch design): an empty record beside a record that
 // fills in, row by row. Side by side from 1024px; stacked on phones, empty
@@ -19,7 +20,7 @@ const ROWS = [
   "Check-in · day 84",
   "Check-in · day 105",
 ];
-const ROW_DELAYS = ["1.16s", "1.45s", "1.74s", "2.04s", "2.33s", "2.62s"];
+const ROW_DELAYS = [t(1.16), t(1.45), t(1.74), t(2.04), t(2.33), t(2.62)];
 
 const kicker =
   "flex flex-wrap items-baseline justify-between gap-x-3 text-[11px] font-bold leading-[18px] tracking-[0.16em]";
@@ -109,7 +110,7 @@ export default function Problem() {
               <div className="absolute bottom-0 left-[19px] top-0 w-0.5 lg:hidden">
                 <span
                   className="mx-x mx-x-lg mx-ky a3 left-1/2"
-                  style={{ "--d": ".6s", "--w": ".1s" } as CSSProperties}
+                  style={{ "--d": t(0.6), "--w": t(0.1) } as CSSProperties}
                 >
                   x
                 </span>
@@ -138,7 +139,7 @@ export default function Problem() {
               <div className="mb-2 mt-5 flex h-3.5 items-center">
                 <div
                   className="mx-f a3 h-3.5 w-3.5 flex-none rounded-[3px] bg-steel-400 shadow-[0_0_10px_rgba(148,163,184,.7)]"
-                  style={{ transitionDelay: "0.76s" }}
+                  style={{ transitionDelay: t(0.76) }}
                 />
                 <span className="ml-3 text-xs text-steel-400">Day 0</span>
               </div>
@@ -150,7 +151,7 @@ export default function Problem() {
                   key={r}
                   className="mx-f a3 flex items-center gap-3.5 border-t border-steel-800 py-3.5"
                   style={{
-                    transitionDuration: ".25s",
+                    transitionDuration: t(0.25),
                     transitionDelay: ROW_DELAYS[i],
                   }}
                 >
@@ -197,7 +198,7 @@ export default function Problem() {
           >
             <span
               className="mx-x mx-x-lg mx-ky mx-j1 a3 left-1/2"
-              style={{ "--d": "3.64s", "--w": "0.30s" } as CSSProperties}
+              style={{ "--d": t(3.64), "--w": t(0.30) } as CSSProperties}
             >
               x
             </span>
@@ -212,8 +213,8 @@ export default function Problem() {
                 {
                   "--a": "100%",
                   "--b": "0%",
-                  "--d": "1s",
-                  "--w": "3.94s",
+                  "--d": t(1),
+                  "--w": t(3.94),
                 } as CSSProperties
               }
             >
@@ -227,7 +228,7 @@ export default function Problem() {
           <div className="absolute bottom-0 left-[19px] top-0 w-0.5">
             <span
               className="mx-x mx-x-lg mx-ky mx-w-drop mx-j1 a3 left-1/2"
-              style={{ "--d": ".25s" } as CSSProperties}
+              style={{ "--d": t(0.25) } as CSSProperties}
             >
               x
             </span>

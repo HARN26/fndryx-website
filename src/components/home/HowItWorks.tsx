@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { t } from "@/lib/motion";
 import Link from "next/link";
 
 // How it works and Who it's for, as one section (Dec 2026 launch design).
@@ -43,9 +44,9 @@ const CARDS = [
     link: { href: "#join", text: "Join the founder list", role: "founder" },
   },
   {
-    label: "COMBINED, NO NAMES",
+    label: "AGGREGATE",
     title: "Programs and regions",
-    body: "Accelerators, universities, event organizers and economic development organizations. See where your founders stand, as a group, with no names attached.",
+    body: "Accelerators, universities, event organizers and economic development organizations. See where your founders stand, as a group.",
     link: { href: "/programs", text: "See how it works for programs" },
   },
   {
@@ -70,7 +71,7 @@ export default function HowItWorks() {
           >
             <span
               className="mx-x mx-x-lg mx-ky mx-w-head mx-j0 a3 left-1/2"
-              style={{ "--d": ".55s" } as CSSProperties}
+              style={{ "--d": t(0.55) } as CSSProperties}
             >
               x
             </span>
@@ -94,7 +95,7 @@ export default function HowItWorks() {
                 {
                   "--a": "20px",
                   "--b": "calc(100% - 1px)",
-                  "--d": "2.66s",
+                  "--d": t(2.66),
                 } as CSSProperties
               }
             >
@@ -106,7 +107,7 @@ export default function HowItWorks() {
             >
               <span
                 className="mx-x mx-ky mx-j1 a1 left-1/2"
-                style={{ "--d": "2.66s" } as CSSProperties}
+                style={{ "--d": t(2.66) } as CSSProperties}
               >
                 x
               </span>
@@ -117,7 +118,7 @@ export default function HowItWorks() {
                 <div className="flex flex-col items-center lg:flex-row">
                   <div
                     className="mx-nb a1"
-                    style={{ transitionDelay: `${(i * 0.8).toFixed(1)}s` }}
+                    style={{ transitionDelay: t(i * 0.8) }}
                   >
                     {s.n}
                   </div>
@@ -126,7 +127,7 @@ export default function HowItWorks() {
                     className="mx-t mx-r a1 w-0.5 flex-1 lg:h-0.5 lg:w-auto"
                   >
                     <i
-                      style={{ transitionDelay: `${(i * 0.8 + 0.1).toFixed(1)}s` }}
+                      style={{ transitionDelay: t(i * 0.8 + 0.1) }}
                     />
                   </div>
                 </div>
@@ -148,10 +149,10 @@ export default function HowItWorks() {
               aria-hidden="true"
               className="mx-t mx-v a1 absolute bottom-0 left-[19px] top-0 w-0.5 lg:hidden"
             >
-              <i style={{ transitionDuration: ".5s", transitionDelay: "2.66s" }} />
+              <i style={{ transitionDuration: t(0.5), transitionDelay: t(2.66) }} />
               <span
                 className="mx-x mx-ky mx-j0 a1 left-1/2"
-                style={{ "--d": ".5s", "--w": "2.66s" } as CSSProperties}
+                style={{ "--d": t(0.5), "--w": t(2.66) } as CSSProperties}
               >
                 x
               </span>
@@ -163,10 +164,10 @@ export default function HowItWorks() {
             aria-hidden="true"
             className="mx-t mx-v a1 absolute bottom-0 right-0 top-5 hidden w-0.5 lg:block"
           >
-            <i style={{ transitionDuration: ".5s", transitionDelay: "2.66s" }} />
+            <i style={{ transitionDuration: t(0.5), transitionDelay: t(2.66) }} />
             <span
               className="mx-x mx-ky mx-j0 a1 left-1/2"
-              style={{ "--d": ".5s", "--w": "2.66s" } as CSSProperties}
+              style={{ "--d": t(0.5), "--w": t(2.66) } as CSSProperties}
             >
               x
             </span>
@@ -181,12 +182,12 @@ export default function HowItWorks() {
         >
           <i
             className="origin-left lg:origin-right"
-            style={{ transitionDuration: ".5s" }}
+            style={{ transitionDuration: t(0.5) }}
           />
           <span
             className="mx-x mx-kx a4 top-px lg:hidden"
             style={
-              { "--a": "0%", "--b": "100%", "--d": ".55s" } as CSSProperties
+              { "--a": "0%", "--b": "100%", "--d": t(0.55) } as CSSProperties
             }
           >
             x
@@ -194,7 +195,7 @@ export default function HowItWorks() {
           <span
             className="mx-x mx-kx a4 top-px hidden lg:block"
             style={
-              { "--a": "100%", "--b": "0%", "--d": ".55s" } as CSSProperties
+              { "--a": "100%", "--b": "0%", "--d": t(0.55) } as CSSProperties
             }
           >
             x
@@ -209,7 +210,7 @@ export default function HowItWorks() {
                 aria-hidden="true"
                 className="mx-t mx-v a4 absolute bottom-0 left-1/2 top-0 -ml-px w-0.5 lg:hidden"
               >
-                <i style={{ transitionDuration: ".45s", transitionDelay: ".5s" }} />
+                <i style={{ transitionDuration: t(0.45), transitionDelay: t(0.5) }} />
               </div>
               <div className="relative z-[1] mx-auto w-fit max-w-full pt-9 text-center lg:absolute lg:left-0 lg:right-[calc(50%+70px)] lg:top-0 lg:flex lg:h-[352px] lg:w-auto lg:items-center lg:justify-center lg:pt-0">
                 <p className="bg-steel-900 px-3 py-2 text-[22px] font-bold uppercase leading-[1.2] tracking-[0.16em] text-fire-600 lg:bg-transparent lg:p-0 lg:text-[26px]">
@@ -233,7 +234,7 @@ export default function HowItWorks() {
             >
               <div className="mx-t mx-v a5 absolute bottom-[76px] left-[59px] top-0 w-0.5">
                 <i
-                  style={{ transitionDuration: "1.6s", transitionDelay: "0.05s" }}
+                  style={{ transitionDuration: t(1.6), transitionDelay: t(0.05) }}
                 />
               </div>
               <div className="relative z-[1] flex flex-col items-center gap-3 pt-3">
@@ -242,7 +243,7 @@ export default function HowItWorks() {
                     key={c}
                     className="mx-lt a5"
                     style={{
-                      transitionDelay: ["0.24s", "0.54s", "0.85s", "1.16s", "1.46s"][i],
+                      transitionDelay: [t(0.24), t(0.54), t(0.85), t(1.16), t(1.46)][i],
                     }}
                   >
                     {c}
@@ -270,7 +271,7 @@ export default function HowItWorks() {
               <div className="absolute bottom-[76px] left-[59px] top-0 z-[3] w-0.5">
                 <span
                   className="mx-x mx-ky a5 left-1/2"
-                  style={{ "--d": "1.75s", "--w": "0.00s" } as CSSProperties}
+                  style={{ "--d": t(1.75), "--w": t(0.00) } as CSSProperties}
                 >
                   x
                 </span>
@@ -283,7 +284,7 @@ export default function HowItWorks() {
             aria-hidden="true"
             className="mx-t mx-v a2 mx-auto -mt-1.5 h-[46px] w-0.5"
           >
-            <i style={{ transitionDuration: ".2s" }} />
+            <i style={{ transitionDuration: t(0.2) }} />
           </div>
           <div
             data-seq="p2"
@@ -292,14 +293,14 @@ export default function HowItWorks() {
           >
             <i
               className="origin-right lg:origin-center"
-              style={{ transitionDuration: ".6s", transitionDelay: ".2s" }}
+              style={{ transitionDuration: t(0.6), transitionDelay: t(0.2) }}
             />
           </div>
           <div aria-hidden="true" className="hidden grid-cols-3 lg:grid">
-            {["0.8s", "0.3s", "0.8s"].map((d, i) => (
+            {[t(0.8), t(0.3), t(0.8)].map((d, i) => (
               <div key={i} className="flex justify-center">
                 <div className="mx-t mx-v a2 h-7 w-0.5">
-                  <i style={{ transitionDuration: ".3s", transitionDelay: d }} />
+                  <i style={{ transitionDuration: t(0.3), transitionDelay: d }} />
                 </div>
               </div>
             ))}
@@ -318,21 +319,21 @@ export default function HowItWorks() {
                   >
                     <i
                       style={{
-                        transitionDuration: ".15s",
-                        transitionDelay: `${(0.8 + i * 0.5).toFixed(2)}s`,
+                        transitionDuration: t(0.15),
+                        transitionDelay: t(0.8 + i * 0.5),
                       }}
                     />
                   </div>
                   <div
                     className="mx-nd a2"
-                    style={{ transitionDelay: `${(0.95 + i * 0.5).toFixed(2)}s` }}
+                    style={{ transitionDelay: t(0.95 + i * 0.5) }}
                   />
                   {i < CARDS.length - 1 && (
                     <div className="mx-t mx-v a2 w-0.5 flex-1">
                       <i
                         style={{
-                          transitionDuration: ".35s",
-                          transitionDelay: `${(0.95 + i * 0.5).toFixed(2)}s`,
+                          transitionDuration: t(0.35),
+                          transitionDelay: t(0.95 + i * 0.5),
                         }}
                       />
                     </div>
@@ -341,7 +342,7 @@ export default function HowItWorks() {
                 <div className="min-w-0 pb-9 lg:pb-0">
                   <div
                     className="mx-f a2 mb-3.5 mt-2.5 text-[11px] font-bold tracking-[0.12em] text-fire-500 lg:text-center"
-                    style={{ transitionDelay: "1.1s" }}
+                    style={{ transitionDelay: t(1.1) }}
                   >
                     {c.label}
                   </div>
@@ -350,7 +351,7 @@ export default function HowItWorks() {
                     className="mx-t a2 hidden h-0.5 lg:block"
                   >
                     <i
-                      style={{ transitionDuration: ".4s", transitionDelay: "1.1s" }}
+                      style={{ transitionDuration: t(0.4), transitionDelay: t(1.1) }}
                     />
                   </div>
                   <h3 className={`${h3} lg:mt-5`}>{c.title}</h3>

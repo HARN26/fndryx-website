@@ -442,3 +442,10 @@ New page at `/programs`, "For programs and regions", built to the Dec 9 final la
 - The page does not use the word "your", including in its form messages.
 - Added to the sitemap and to the wording check.
 
+### December 10, 2026 — Launch redesign: changes from Kevin's review
+
+- Only one travelling x at a time: parts play strictly in turn, and corners hand the x over at the same instant and spot.
+- One pace setting for all movement (`PACE` in `src/lib/motion.ts`), set about 12% quicker than the design files.
+- Home page, Programs and regions card: the label "COMBINED, NO NAMES" is now "AGGREGATE", and the sentence ends at "as a group." (the design file in `design/` still shows the old wording).
+- Programs page: in What you get and How it works, the x lands at the end of the line and stays.
+
