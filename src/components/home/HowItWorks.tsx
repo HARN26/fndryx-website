@@ -12,6 +12,11 @@ import Link from "next/link";
 // down past three stops, one per card. No three-way fork.
 //
 // Sequences: p1 the steps, p4 the turn, p5 the mark and the x, p2 the cards.
+//
+// One x at a time: in the steps, the x runs along the line for 2.66s and is
+// handed to the next stretch at exactly 2.66s (see "joint" in globals.css).
+// If you change one time, change the ones after it, and the totals in
+// src/app/page.tsx.
 const STEPS = [
   {
     n: "01",
@@ -64,8 +69,8 @@ export default function HowItWorks() {
             className="absolute bottom-0 left-[19px] top-0 w-0.5"
           >
             <span
-              className="mx-x mx-x-lg mx-ky mx-w-head a3 left-1/2"
-              style={{ "--d": ".65s" } as CSSProperties}
+              className="mx-x mx-x-lg mx-ky mx-w-head mx-j0 a3 left-1/2"
+              style={{ "--d": ".55s" } as CSSProperties}
             >
               x
             </span>
@@ -84,7 +89,7 @@ export default function HowItWorks() {
             {/* The x: across the line on desktop, down it on phones */}
             <span
               aria-hidden="true"
-              className="mx-x mx-kx a1 top-5 hidden lg:block"
+              className="mx-x mx-kx mx-j1 a1 top-5 hidden lg:block"
               style={
                 {
                   "--a": "20px",
@@ -100,7 +105,7 @@ export default function HowItWorks() {
               className="absolute bottom-0 left-[19px] top-5 w-0.5 lg:hidden"
             >
               <span
-                className="mx-x mx-ky a1 left-1/2"
+                className="mx-x mx-ky mx-j1 a1 left-1/2"
                 style={{ "--d": "2.66s" } as CSSProperties}
               >
                 x
@@ -143,10 +148,10 @@ export default function HowItWorks() {
               aria-hidden="true"
               className="mx-t mx-v a1 absolute bottom-0 left-[19px] top-0 w-0.5 lg:hidden"
             >
-              <i style={{ transitionDuration: ".45s", transitionDelay: "2.4s" }} />
+              <i style={{ transitionDuration: ".5s", transitionDelay: "2.66s" }} />
               <span
-                className="mx-x mx-ky a1 left-1/2"
-                style={{ "--d": ".5s", "--w": "2.4s" } as CSSProperties}
+                className="mx-x mx-ky mx-j0 a1 left-1/2"
+                style={{ "--d": ".5s", "--w": "2.66s" } as CSSProperties}
               >
                 x
               </span>
@@ -158,10 +163,10 @@ export default function HowItWorks() {
             aria-hidden="true"
             className="mx-t mx-v a1 absolute bottom-0 right-0 top-5 hidden w-0.5 lg:block"
           >
-            <i style={{ transitionDuration: ".45s", transitionDelay: "2.4s" }} />
+            <i style={{ transitionDuration: ".5s", transitionDelay: "2.66s" }} />
             <span
-              className="mx-x mx-ky a1 left-1/2"
-              style={{ "--d": ".5s", "--w": "2.4s" } as CSSProperties}
+              className="mx-x mx-ky mx-j0 a1 left-1/2"
+              style={{ "--d": ".5s", "--w": "2.66s" } as CSSProperties}
             >
               x
             </span>

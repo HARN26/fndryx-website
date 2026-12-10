@@ -11,11 +11,18 @@ import { MOTION_ON } from "@/lib/motion";
 //   finished. That is what a visitor without JavaScript sees.
 // - A tiny inline script flips it to "on" before the first paint, unless the
 //   device asks for reduced motion or the address carries ?motion=off.
-// - Each sequence (p1, p2...) starts when its trigger element, marked
-//   data-seq="p1", is about 60% on screen. If a visitor jumps down the page,
-//   earlier sequences start at once and the current one waits its turn, so
-//   the x never appears in two places.
+// - Each sequence (p1, p2...) is asked for when its trigger element, marked
+//   data-seq="p1", is about 60% on screen.
+// - ONE SEQUENCE PLAYS AT A TIME, so there is only ever one travelling x.
+//   A sequence that is asked for while another plays waits its turn.
+// - Nobody waits in front of unfinished graphics: if a sequence is waiting
+//   and the one ahead of it has scrolled off the top of the screen, the one
+//   ahead is finished at once (flag "done": finished state, no travel). The
+//   same happens to sequences a visitor jumped past without seeing.
 // - p0 (the hero) starts 0.3s after load.
+//
+// Flag values: "off" = waiting (before state), "on" = playing or played,
+// "done" = finished at once without playing.
 //
 // The flags are written straight to the element, outside React, so nothing
 // re-renders while graphics draw.
@@ -29,7 +36,6 @@ export type Sequence = {
 
 const FLAGS = ["p0", "p1", "p2", "p3", "p4", "p5"] as const;
 const DESKTOP = "(min-width: 1024px)";
-const MAX_WAIT = 1200;
 
 const PRE_PAINT = `(function(){try{var r=document.currentScript.parentElement;if(r.getAttribute("data-motion")!=="static")return;if(/[?&]motion=off(&|$)/.test(location.search))return;if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;r.setAttribute("data-motion","on")}catch(e){}})()`;
 
@@ -62,6 +68,7 @@ export default function MotionRoot({
 
     const timers: number[] = [];
     let io: IntersectionObserver | null = null;
+    let onScroll: (() => void) | null = null;
     const finish = () => {
       // Anything unexpected: show everything finished rather than half-drawn.
       root.setAttribute("data-motion", "off");
@@ -72,42 +79,88 @@ export default function MotionRoot({
       root.setAttribute("data-motion", "on");
 
       const desktop = window.matchMedia(DESKTOP).matches;
-      const order = sequences.map((s) => s.id);
-      const dur: Record<string, number> = {};
-      for (const s of sequences) dur[s.id] = s.ms[desktop ? 1 : 0];
 
-      const started: Record<string, boolean> = {};
-      let busy = 0;
-      const on = (k: string, ms: number) => {
-        timers.push(
-          window.setTimeout(
-            () => root.setAttribute(`data-${k}`, "on"),
-            Math.max(0, ms),
-          ),
-        );
+      type Status = "idle" | "queued" | "running" | "done";
+      type Seq = {
+        id: string;
+        ms: number;
+        status: Status;
+        el: HTMLElement | null;
+        timer?: number;
       };
-      const begin = (k: string, chained: boolean) => {
-        if (started[k]) return;
-        started[k] = true;
-        const now = Date.now();
-        // Wait for the sequence before it, but never more than MAX_WAIT: a
-        // visitor who scrolls fast should not sit in front of unfinished
-        // graphics.
-        const t = chained ? Math.min(Math.max(now, busy), now + MAX_WAIT) : now;
-        on(k, t - now);
-        if (chained) busy = t + (dur[k] ?? 0);
+      const seqs: Seq[] = sequences.map((s) => ({
+        id: s.id,
+        ms: s.ms[desktop ? 1 : 0],
+        status: "idle",
+        el: null,
+      }));
+      let running: Seq | null = null;
+      const queue: Seq[] = [];
+
+      const setFlag = (s: Seq, v: "on" | "done") =>
+        root.setAttribute(`data-${s.id}`, v);
+
+      // Start the next waiting sequence, if nothing is playing.
+      const pump = () => {
+        if (running) return;
+        const next = queue.shift();
+        if (!next) return;
+        running = next;
+        next.status = "running";
+        setFlag(next, "on");
+        next.timer = window.setTimeout(() => {
+          next.status = "done";
+          if (running === next) running = null;
+          pump();
+        }, next.ms);
+        timers.push(next.timer);
       };
-      const seen = (k: string) => {
-        const i = order.indexOf(k);
+
+      // Finish a sequence at once: finished state, nothing travels.
+      const skip = (s: Seq) => {
+        if (s.status === "done") return;
+        if (s.timer) window.clearTimeout(s.timer);
+        const i = queue.indexOf(s);
+        if (i >= 0) queue.splice(i, 1);
+        if (running === s) running = null;
+        s.status = "done";
+        setFlag(s, "done");
+      };
+
+      // Has this sequence's part of the page scrolled off the top?
+      const gone = (s: Seq) =>
+        !!s.el &&
+        s.el.getBoundingClientRect().bottom < -0.15 * window.innerHeight;
+
+      // If a sequence is waiting, finish whatever is ahead of it and no longer
+      // on screen.
+      const catchUp = () => {
+        if (!queue.length) return;
+        if (running && gone(running)) skip(running);
+        while (queue.length > 1 && gone(queue[0])) skip(queue[0]);
+        pump();
+      };
+
+      const seen = (id: string) => {
+        const i = seqs.findIndex((s) => s.id === id);
         if (i < 0) return;
-        for (let j = 0; j < i; j++) begin(order[j], false);
-        begin(k, true);
+        for (let j = 0; j < i; j++) {
+          if (seqs[j].status === "idle") skip(seqs[j]);
+        }
+        const s = seqs[i];
+        if (s.status !== "idle") return;
+        s.status = "queued";
+        queue.push(s);
+        catchUp();
+        pump();
       };
 
-      on("p0", 300);
+      timers.push(
+        window.setTimeout(() => root.setAttribute("data-p0", "on"), 300),
+      );
 
       if (!("IntersectionObserver" in window)) {
-        for (const k of order) begin(k, false);
+        for (const s of seqs) skip(s);
       } else {
         const thresholds = Array.from({ length: 21 }, (_, i) => i / 20);
         io = new IntersectionObserver(
@@ -132,8 +185,27 @@ export default function MotionRoot({
           const at = el.dataset.seqAt;
           if (at === "lg" && !desktop) return;
           if (at === "sm" && desktop) return;
+          const s = seqs.find((q) => q.id === el.dataset.seq);
+          if (s) s.el = el;
           io?.observe(el);
         });
+
+        // While something is waiting, check on scroll whether what is ahead
+        // of it has left the screen. Does nothing the rest of the time.
+        let ticking = false;
+        onScroll = () => {
+          if (ticking || !queue.length) return;
+          ticking = true;
+          window.requestAnimationFrame(() => {
+            ticking = false;
+            try {
+              catchUp();
+            } catch {
+              finish();
+            }
+          });
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
       }
     } catch {
       finish();
@@ -142,6 +214,7 @@ export default function MotionRoot({
     return () => {
       timers.forEach((t) => window.clearTimeout(t));
       io?.disconnect();
+      if (onScroll) window.removeEventListener("scroll", onScroll);
     };
   }, [sequences]);
 

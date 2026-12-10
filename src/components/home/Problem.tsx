@@ -4,6 +4,13 @@ import type { CSSProperties } from "react";
 // fills in, row by row. Side by side from 1024px; stacked on phones, empty
 // record first. Sequence p3. The x is the only thing that travels here: down
 // between the panels, then on toward How it works.
+//
+// The x's path is made of stretches, each its own element. Each stretch
+// starts (--w) exactly when the one before ends (its --w plus its --d), so
+// there is one x on screen at a time. Desktop: 0.30s down between the panels
+// (3.64s), 3.94s along the bottom (1s), 4.94s down the left edge (0.25s),
+// 5.19s on into How it works (0.55s), done at 5.74s. If you change one time,
+// change the ones after it, and the totals in src/app/page.tsx.
 const ROWS = [
   "First assessment",
   "Check-in · day 21",
@@ -189,7 +196,7 @@ export default function Problem() {
             className="absolute bottom-0 left-[calc(32%+27px)] top-[30px] hidden w-0.5 lg:block"
           >
             <span
-              className="mx-x mx-x-lg mx-ky a3 left-1/2"
+              className="mx-x mx-x-lg mx-ky mx-j1 a3 left-1/2"
               style={{ "--d": "3.64s", "--w": "0.30s" } as CSSProperties}
             >
               x
@@ -200,13 +207,13 @@ export default function Problem() {
             className="absolute bottom-0 left-[19px] right-[calc(68%-29px)] hidden h-0.5 lg:block"
           >
             <span
-              className="mx-x mx-x-lg mx-kx a3 top-px"
+              className="mx-x mx-x-lg mx-kx mx-j0 mx-j1 a3 top-px"
               style={
                 {
                   "--a": "100%",
                   "--b": "0%",
-                  "--d": "1.2s",
-                  "--w": "3.50s",
+                  "--d": "1s",
+                  "--w": "3.94s",
                 } as CSSProperties
               }
             >
@@ -219,8 +226,8 @@ export default function Problem() {
         <div aria-hidden="true" className="relative h-10 lg:h-14">
           <div className="absolute bottom-0 left-[19px] top-0 w-0.5">
             <span
-              className="mx-x mx-x-lg mx-ky mx-w-drop a3 left-1/2"
-              style={{ "--d": ".3s" } as CSSProperties}
+              className="mx-x mx-x-lg mx-ky mx-w-drop mx-j1 a3 left-1/2"
+              style={{ "--d": ".25s" } as CSSProperties}
             >
               x
             </span>
