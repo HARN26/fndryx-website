@@ -6,6 +6,12 @@ import LineItems from "./LineItems";
 // The "For programs and regions" page (Dec 2026 launch design). The visible
 // text is the approved copy, word for word. This page does not use the word
 // "your": keep it that way.
+//
+// Wording rule (Dec 10, 2026): what a program gets is called "aggregate
+// results" wherever a line names it, and plain "the results" where a line is
+// about using them. Do not mix in "combined results". The one "combined" on
+// the page is a plain verb ("combined across the five areas"), which is how
+// the page explains the term.
 
 const h2 =
   "font-display text-[clamp(1.75rem,7vw,2.125rem)] font-bold leading-[1.1] tracking-[-0.015em] text-steel-100";
@@ -18,12 +24,12 @@ export function Hero() {
       <div className={section}>
         <p className="section-label mb-3.5">For programs and regions</p>
         <h1 className="mb-6 max-w-[820px] font-display text-[clamp(2.125rem,9vw,3.25rem)] font-bold leading-[1.05] tracking-[-0.02em] text-steel-100">
-          A combined picture of where founders stand.
+          An aggregate picture of where founders stand.
         </h1>
         <p className="mb-3.5 max-w-[660px] text-lg">
           Invite founders. Each one takes the same structured readiness
           assessment and receives their own founder report. Regions and
-          programs get the combined results for the founder group they invite.
+          programs get the aggregate results for the founder group they invite.
         </p>
         <p className="mb-8 max-w-[660px] text-base text-steel-200">
           For accelerators, universities, event organizers and economic
@@ -55,7 +61,7 @@ const JOB = [
   ],
   [
     "Workshops and mentor time are planned before you know what the group needs.",
-    "Combined results show where the group stands, so you can plan around it.",
+    "Aggregate results show where the group stands, so you can plan around it.",
   ],
   [
     "Founders fill in forms and get nothing back.",
@@ -63,11 +69,11 @@ const JOB = [
   ],
   [
     "Breakout sessions are built on a guess about who is in the room.",
-    "Combined results shape the breakout sessions before the event starts.",
+    "The results shape the breakout sessions before the event starts.",
   ],
   [
     "Each program in a region describes its founders in its own terms.",
-    "Founders across the region take the same assessment, so you get one set of combined results for the region.",
+    "Founders across the region take the same assessment, so you get one set of results for the region.",
   ],
 ];
 
@@ -118,7 +124,7 @@ export function WhatYouGet() {
     <section id="get">
       <div className={section}>
         <p className="section-label mb-3.5">What you get</p>
-        <h2 className={h2}>Combined results you can plan from.</h2>
+        <h2 className={h2}>Aggregate results you can plan from.</h2>
         <LineItems
           seq="p3"
           step={0.88}
@@ -127,12 +133,12 @@ export function WhatYouGet() {
           columnsClass="lg:grid-cols-3"
           items={[
             {
-              title: "Combined results for the group",
+              title: "Aggregate results for the group",
               body: "The answers of the founders in a cohort or at an event, combined across the five areas of the assessment.",
             },
             {
               title: "Programming that fits the group",
-              body: "Use the combined results to shape breakout sessions, workshops and mentor time around what the group needs.",
+              body: "Use the results to shape breakout sessions, workshops and mentor time around what the group needs.",
             },
             {
               title: "A report for every founder",
@@ -149,22 +155,22 @@ const WAYS = [
   {
     name: "Event Founder Track",
     who: "For event organizers and their sponsors",
-    body: "Add a Founder Track to a summit or conference. Founders take the assessment before the event, the combined results shape the breakout sessions, and you get a readout afterwards. A sponsor can fund the track.",
+    body: "Add a Founder Track to a summit or conference. Founders take the assessment before the event, the results shape the breakout sessions, and you get a readout afterwards. A sponsor can fund the track.",
   },
   {
     name: "Program license",
     who: "For accelerators, incubators and founder support organizations",
-    body: "For the cohorts you run in a year. Each cohort gets the assessment, a report for every founder and combined results for you.",
+    body: "For the cohorts you run in a year. Each cohort gets the assessment, a report for every founder and aggregate results for you.",
   },
   {
     name: "Institution license",
     who: "For universities",
-    body: "Supports university entrepreneurship programs and founder development. Founders across those programs take the same assessment, each one receives a founder report, and the university gets the combined results.",
+    body: "Supports university entrepreneurship programs and founder development. Founders across those programs take the same assessment, each one receives a founder report, and the university gets the aggregate results.",
   },
   {
     name: "Regional license",
     who: "For state and regional economic development organizations",
-    body: "For a region. Founders come in through the programs and events you already support, and you get combined results for the whole region.",
+    body: "For a region. Founders come in through the programs and events you already support, and you get aggregate results for the whole region.",
   },
 ];
 
@@ -234,7 +240,7 @@ export function Steps() {
             },
             {
               title: "You get the picture",
-              body: "Combined results for the cohort or event, ready to shape the programming.",
+              body: "Aggregate results for the cohort or event, ready to shape the programming.",
             },
           ]}
         />

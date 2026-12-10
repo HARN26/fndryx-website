@@ -40,7 +40,7 @@ const playfair = localFont({
 const SITE_URL = "https://fndryx.io";
 const SITE_TITLE = "FNDRYx: The data layer of the startup ecosystem";
 const SITE_DESCRIPTION =
-  "FNDRYx is the data layer of the startup ecosystem. Founders take a structured readiness assessment and get a report built from their own answers. Programs and regions get combined results.";
+  "FNDRYx is the data layer of the startup ecosystem. Founders take a structured readiness assessment and get a report built from their own answers. Programs and regions get aggregate results.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

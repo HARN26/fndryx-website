@@ -450,4 +450,6 @@ New page at `/programs`, "For programs and regions", built to the Dec 9 final la
 - Programs page: in What you get and How it works, the x lands at the end of the line and stays.
 - Home page hero: the line "Founders never pay for their own assessment." was removed (it stays in the "is not" list).
 - Home page, "FNDRYx is": "Combined results for programs" is now "Aggregate results for programs", and its sentence "No founder names and no company names." was cut.
+- "Aggregate results" replaces "combined results" in the home page's meta description (the Privacy Policy keeps "combined results").
+- Programs page: "aggregate results" replaces "combined results" (headline now "An aggregate picture of where founders stand."); four lines about using the results say plain "the results". One "combined" stays as a verb in the first What you get card.
 

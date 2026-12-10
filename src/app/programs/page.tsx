@@ -18,7 +18,7 @@ export const metadata: Metadata = {
       "For programs and regions | FNDRYx: The data layer of the startup ecosystem",
   },
   description:
-    "FNDRYx is the data layer of the startup ecosystem. It runs a structured readiness assessment for the founders in a program, at an event or across a region. Each founder gets a report. Programs and regions get the combined results.",
+    "FNDRYx is the data layer of the startup ecosystem. It runs a structured readiness assessment for the founders in a program, at an event or across a region. Each founder gets a report. Programs and regions get the aggregate results.",
   alternates: {
     canonical: "/programs",
   },
