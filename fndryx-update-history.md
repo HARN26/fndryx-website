@@ -432,6 +432,16 @@ Rebuilt the home page to the Dec 9 final launch design (`design/fndryx-launch-ho
 - Confirmation wording: removed the Summit invitation sentence (page and email), removed two out-of-date sentences from the investor email, check-ins "starting January 2027" in the founder email.
 - `/grand-rapids` now goes to the top of the home page.
 
+### December 2026 — Launch redesign: Programs page (Issue #18)
+
+New page at `/programs`, "For programs and regions", built to the Dec 9 final launch design (`design/fndryx-launch-programs-2026-12-09.html`).
+
+- Sections: hero, The job (five rows), What you get, Ways to work with us (four offers, no prices), How it works (four steps), Contact FNDRYx.
+- Movement: two sequences (What you get, How it works) on the same switch as the home page.
+- Form: Full name, Email, Company or organization, Organization type (six options), "What are you planning?" (five options), "About how many founders?" (optional). All saved to the same Formspree inbox, role `operator`, `source: programs`. The form handler used to drop fields it did not know; it now passes these on.
+- The page does not use the word "your", including in its form messages.
+- Added to the sitemap and to the wording check.
+
 ### December 10, 2026 — Launch redesign: changes from Kevin's review
 
 - Only one travelling x at a time: parts play strictly in turn, and corners hand the x over at the same instant and spot.
@@ -441,4 +451,5 @@ Rebuilt the home page to the Dec 9 final launch design (`design/fndryx-launch-ho
 - Home page hero: the line "Founders never pay for their own assessment." was removed (it stays in the "is not" list).
 - Home page, "FNDRYx is": "Combined results for programs" is now "Aggregate results for programs", and its sentence "No founder names and no company names." was cut.
 - "Aggregate results" replaces "combined results" in the home page's meta description (the Privacy Policy keeps "combined results").
+- Programs page: "aggregate results" replaces "combined results" (headline now "An aggregate picture of where founders stand."); four lines about using the results say plain "the results". One "combined" stays as a verb in the first What you get card.
 

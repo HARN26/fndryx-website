@@ -9,6 +9,9 @@ type SubmitBody = {
   company: string;
   stage?: string;
   source?: string;
+  operatorType?: string;
+  planning?: string;
+  founderCount?: string;
 };
 
 const FROM = "FNDRYx <forge@fndryx.io>";
@@ -133,9 +136,13 @@ export async function POST(request: Request) {
     email: str(raw?.email),
     company: str(raw?.company),
     stage: str(raw?.stage),
+    // Which page the entry came from. Saved with the entry.
+    source: raw?.source === "programs" ? "programs" : "home",
+    // Programs page only.
+    operatorType: str(raw?.operatorType),
+    planning: str(raw?.planning),
+    founderCount: str(raw?.founderCount),
   };
-  // Which page the entry came from. Saved with the entry.
-  const source = raw?.source === "programs" ? "programs" : "home";
 
   const check = validateJoin(fields);
   if (!check.ok) {
@@ -146,7 +153,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const { role, fullName, email, company, stage } = fields as SubmitBody;
+  const {
+    role,
+    fullName,
+    email,
+    company,
+    stage,
+    source,
+    operatorType,
+    planning,
+    founderCount,
+  } = fields as SubmitBody & { source: string };
 
   try {
     const formspreePayload: Record<string, string> = {
@@ -157,6 +174,13 @@ export async function POST(request: Request) {
       source,
     };
     if (role === "founder" && stage) formspreePayload.stage = stage;
+    if (source === "programs") {
+      // Organization type, "What are you planning?" and "About how many
+      // founders?" from the Programs page form.
+      if (operatorType) formspreePayload.operatorType = operatorType;
+      if (planning) formspreePayload.planning = planning;
+      if (founderCount) formspreePayload.founderCount = founderCount;
+    }
 
     // Save first. If the save fails, say so: the visitor sees the error
     // message and can try again, instead of a confirmation for an entry that

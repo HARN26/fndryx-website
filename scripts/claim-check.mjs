@@ -26,6 +26,7 @@ const ROOT = process.cwd();
 // What gets scanned. Paths are relative to the repo root.
 const INCLUDE = [
   "src/app/page.tsx",
+  "src/app/programs",
   "src/app/layout.tsx",
   "src/app/opengraph-image.tsx",
   "src/app/twitter-image.tsx",
