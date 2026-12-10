@@ -1,8 +1,10 @@
 import type { CSSProperties } from "react";
+import { t } from "@/lib/motion";
 
 // A row of items under one line, with a dot above each (Programs page:
 // "What you get" and "How it works"). The x travels along the line, the line
-// draws behind it and each dot fills as the x passes.
+// draws behind it and each dot fills as the x passes. The x lands at the end
+// of the line and stays there (mx-stay).
 // Phones: the line runs down the left with the dots beside each item.
 export type LineItem = { title: string; body: string };
 
@@ -34,9 +36,9 @@ export default function LineItems({
     >
       <span
         aria-hidden="true"
-        className={`mx-x mx-kx ${a} top-[7px] hidden text-[30px] lg:block`}
+        className={`mx-x mx-kx mx-stay ${a} top-[7px] hidden text-[30px] lg:block`}
         style={
-          { "--a": "7px", "--b": "100%", "--d": `${xSeconds}s` } as CSSProperties
+          { "--a": "7px", "--b": "100%", "--d": t(xSeconds) } as CSSProperties
         }
       >
         x
@@ -46,8 +48,8 @@ export default function LineItems({
         className="absolute bottom-0 left-1.5 top-[7px] w-0.5 lg:hidden"
       >
         <span
-          className={`mx-x mx-ky ${a} left-1/2 text-[30px]`}
-          style={{ "--d": `${xSeconds}s` } as CSSProperties}
+          className={`mx-x mx-ky mx-stay ${a} left-1/2 text-[30px]`}
+          style={{ "--d": t(xSeconds) } as CSSProperties}
         >
           x
         </span>
@@ -60,13 +62,13 @@ export default function LineItems({
           >
             <div
               className={`mx-nd ${a}`}
-              style={{ transitionDelay: `${(i * step).toFixed(2)}s` }}
+              style={{ transitionDelay: t(i * step) }}
             />
             <div className={`mx-t mx-r ${a} w-0.5 flex-1 lg:h-0.5 lg:w-auto`}>
               <i
                 style={{
-                  transitionDuration: `${lineSeconds}s`,
-                  transitionDelay: `${(i * step + 0.06).toFixed(2)}s`,
+                  transitionDuration: t(lineSeconds),
+                  transitionDelay: t(i * step + 0.06),
                 }}
               />
             </div>
