@@ -440,4 +440,5 @@ Rebuilt the home page to the Dec 9 final launch design (`design/fndryx-launch-ho
 - Programs page: in What you get and How it works, the x lands at the end of the line and stays.
 - Home page hero: the line "Founders never pay for their own assessment." was removed (it stays in the "is not" list).
 - Home page, "FNDRYx is": "Combined results for programs" is now "Aggregate results for programs", and its sentence "No founder names and no company names." was cut.
+- "Aggregate results" replaces "combined results" in the home page's meta description (the Privacy Policy keeps "combined results").
 
