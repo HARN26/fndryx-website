@@ -17,10 +17,9 @@ const IS = [
     title: "A report from the founder's own answers",
     body: "What to work on next, with a first step for each priority.",
   },
-  {
-    title: "Combined results for programs",
-    body: "No founder names and no company names.",
-  },
+  // No sentence under this one: "No founder names and no company names."
+  // was cut Dec 10, 2026.
+  { title: "Aggregate results for programs", body: "" },
 ];
 
 const IS_NOT = [
@@ -56,8 +55,8 @@ export default function IsIsNot() {
             </div>
             {IS.map((x) => (
               <div key={x.title}>
-                <h3 className={h3}>{x.title}</h3>
-                <p>{x.body}</p>
+                <h3 className={x.body ? h3 : `${h3} mb-0`}>{x.title}</h3>
+                {x.body && <p>{x.body}</p>}
               </div>
             ))}
             <div>
