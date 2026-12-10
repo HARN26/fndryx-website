@@ -24,6 +24,28 @@ export const FOUNDER_STAGES = [
   "Over $1M in annual revenue",
 ];
 
+// Which page an entry came from. Saved with the entry.
+export type Source = "home" | "programs";
+
+// Programs page form (Dec 2026). Values are saved with the entry; labels are
+// what the visitor sees. Entries from before Dec 2026 keep their old values.
+export const OPERATOR_TYPES: { value: string; label: string }[] = [
+  { value: "accelerator_incubator", label: "Accelerator or incubator" },
+  { value: "university_program", label: "University program" },
+  { value: "event_organizer", label: "Event organizer" },
+  { value: "economic_development", label: "Economic development organization" },
+  { value: "event_sponsor", label: "Event sponsor" },
+  { value: "other", label: "Other" },
+];
+
+export const PLANNING_OPTIONS: { value: string; label: string }[] = [
+  { value: "event", label: "An event" },
+  { value: "cohort", label: "A cohort" },
+  { value: "university_programs", label: "University programs" },
+  { value: "region", label: "A region" },
+  { value: "not_sure", label: "Not sure yet" },
+];
+
 export const GENERIC_ERROR = "Something went wrong. Please try again.";
 
 export type JoinFields = {
@@ -32,9 +54,21 @@ export type JoinFields = {
   email?: unknown;
   company?: unknown;
   stage?: unknown;
+  source?: unknown;
+  operatorType?: unknown;
+  planning?: unknown;
+  founderCount?: unknown;
 };
 
-export type JoinField = "role" | "fullName" | "email" | "company" | "stage";
+export type JoinField =
+  | "role"
+  | "fullName"
+  | "email"
+  | "company"
+  | "stage"
+  | "operatorType"
+  | "planning"
+  | "founderCount";
 
 export type JoinValidation =
   | { ok: true }
@@ -47,8 +81,10 @@ const filled = (v: unknown): v is string =>
   typeof v === "string" && v.trim().length > 0 && v.length <= MAX_LENGTH;
 
 // Returns the first problem, in the order the fields appear on the page.
-// Messages are shown to visitors, so they stay plain.
+// Messages are shown to visitors, so they stay plain. The Programs page does
+// not use the word "your", so its messages don't either.
 export function validateJoin(data: JoinFields): JoinValidation {
+  const programs = data.source === "programs";
   if (!filled(data.role) || !VALID_ROLES.has(data.role)) {
     return { ok: false, field: "role", message: GENERIC_ERROR };
   }
@@ -56,7 +92,9 @@ export function validateJoin(data: JoinFields): JoinValidation {
     return {
       ok: false,
       field: "fullName",
-      message: "Please enter your full name.",
+      message: programs
+        ? "Please enter a full name."
+        : "Please enter your full name.",
     };
   }
   if (!filled(data.email) || !EMAIL_RE.test(data.email.trim())) {
@@ -70,7 +108,9 @@ export function validateJoin(data: JoinFields): JoinValidation {
     return {
       ok: false,
       field: "company",
-      message: "Please enter your company or organization.",
+      message: programs
+        ? "Please enter a company or organization."
+        : "Please enter your company or organization.",
     };
   }
   if (data.role === "founder") {
@@ -79,6 +119,43 @@ export function validateJoin(data: JoinFields): JoinValidation {
         ok: false,
         field: "stage",
         message: "Please choose your company stage.",
+      };
+    }
+  }
+  if (programs) {
+    if (data.role !== "operator") {
+      return { ok: false, field: "role", message: GENERIC_ERROR };
+    }
+    if (
+      !filled(data.operatorType) ||
+      !OPERATOR_TYPES.some((o) => o.value === data.operatorType)
+    ) {
+      return {
+        ok: false,
+        field: "operatorType",
+        message: "Please choose an organization type.",
+      };
+    }
+    if (
+      !filled(data.planning) ||
+      !PLANNING_OPTIONS.some((o) => o.value === data.planning)
+    ) {
+      return {
+        ok: false,
+        field: "planning",
+        message: "Please choose one.",
+      };
+    }
+    // Optional. A short answer in the visitor's own words ("about 40", "20-30").
+    if (
+      data.founderCount !== undefined &&
+      data.founderCount !== "" &&
+      (typeof data.founderCount !== "string" || data.founderCount.length > 60)
+    ) {
+      return {
+        ok: false,
+        field: "founderCount",
+        message: "Please shorten the number of founders.",
       };
     }
   }

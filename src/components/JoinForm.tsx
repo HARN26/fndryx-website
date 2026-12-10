@@ -10,11 +10,14 @@ import Link from "next/link";
 import {
   FOUNDER_STAGES,
   GENERIC_ERROR,
+  OPERATOR_TYPES,
+  PLANNING_OPTIONS,
   ROLE_OPTIONS,
   VALID_ROLES,
   validateJoin,
   type JoinField,
   type Role,
+  type Source,
 } from "@/lib/join-form";
 
 // The form panel (Dec 2026 launch design). It posts to /api/founder-forge,
@@ -23,12 +26,19 @@ import {
 // Home page: a role switch. Founder shows "Company stage" and the button
 // "Join the founder list"; Program, university, event or region shows
 // "Contact FNDRYx"; Investor shows "Stay in touch".
+//
+// Programs page: no role switch (every entry is saved as the role
+// "operator"). Organization type, "What are you planning?" and the optional
+// "About how many founders?" are saved with the entry.
 
 type FormData = {
   fullName: string;
   email: string;
   company: string;
   stage: string;
+  operatorType: string;
+  planning: string;
+  founderCount: string;
 };
 
 const initialData: FormData = {
@@ -36,6 +46,9 @@ const initialData: FormData = {
   email: "",
   company: "",
   stage: "",
+  operatorType: "",
+  planning: "",
+  founderCount: "",
 };
 
 const SUBMIT_LABEL: Record<Role, string> = {
@@ -65,6 +78,9 @@ const FIELD_IDS: Record<JoinField, string> = {
   email: "em",
   company: "co",
   stage: "st",
+  operatorType: "ot",
+  planning: "pl",
+  founderCount: "hm",
 };
 
 const ERROR_ID = "join-error";
@@ -97,14 +113,17 @@ function getUrlRole(): Role | null {
 
 const getServerUrlRole = (): Role | null => null;
 
-export default function JoinForm({ source }: { source: "home" }) {
+export default function JoinForm({ source }: { source: Source }) {
+  const programs = source === "programs";
   const urlRole = useSyncExternalStore(
     subscribeToUrl,
     getUrlRole,
     getServerUrlRole,
   );
   const [chosenRole, setChosenRole] = useState<Role | null>(null);
-  const role: Role = chosenRole ?? urlRole ?? "founder";
+  const role: Role = programs
+    ? "operator"
+    : (chosenRole ?? urlRole ?? "founder");
   const [formData, setFormData] = useState<FormData>(initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRole, setSubmittedRole] = useState<Role | null>(null);
@@ -165,6 +184,11 @@ export default function JoinForm({ source }: { source: "home" }) {
       company: formData.company.trim(),
     };
     if (role === "founder") payload.stage = formData.stage;
+    if (programs) {
+      payload.operatorType = formData.operatorType;
+      payload.planning = formData.planning;
+      payload.founderCount = formData.founderCount.trim();
+    }
 
     const check = validateJoin(payload);
     if (!check.ok) {
@@ -226,21 +250,25 @@ export default function JoinForm({ source }: { source: "home" }) {
 
   return (
     <form onSubmit={handleSubmit} className={panelClass} noValidate>
-      <label htmlFor="role" className={labelClass}>
-        Your role
-      </label>
-      <select
-        id="role"
-        value={role}
-        onChange={(e) => changeRole(e.target.value as Role)}
-        className="mx-in"
-      >
-        {ROLE_OPTIONS.map((r) => (
-          <option key={r.value} value={r.value}>
-            {r.label}
-          </option>
-        ))}
-      </select>
+      {!programs && (
+        <div>
+          <label htmlFor="role" className={labelClass}>
+            Your role
+          </label>
+          <select
+            id="role"
+            value={role}
+            onChange={(e) => changeRole(e.target.value as Role)}
+            className="mx-in"
+          >
+            {ROLE_OPTIONS.map((r) => (
+              <option key={r.value} value={r.value}>
+                {r.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <label htmlFor="nm" className={labelClass}>
         Full name
@@ -267,7 +295,7 @@ export default function JoinForm({ source }: { source: "home" }) {
         autoComplete="email"
         value={formData.email}
         onChange={(e) => update("email", e.target.value)}
-        placeholder="jane@company.com"
+        placeholder={programs ? "jane@university.edu" : "jane@company.com"}
         className="mx-in"
         {...fieldA11y("email")}
       />
@@ -282,7 +310,7 @@ export default function JoinForm({ source }: { source: "home" }) {
         autoComplete="organization"
         value={formData.company}
         onChange={(e) => update("company", e.target.value)}
-        placeholder="Acme, Inc."
+        placeholder={programs ? "Acme Accelerator" : "Acme, Inc."}
         className="mx-in"
         {...fieldA11y("company")}
       />
@@ -307,6 +335,63 @@ export default function JoinForm({ source }: { source: "home" }) {
               </option>
             ))}
           </select>
+        </div>
+      )}
+
+      {programs && (
+        <div>
+          <label htmlFor="ot" className={labelClass}>
+            Organization type
+          </label>
+          <select
+            id="ot"
+            required
+            value={formData.operatorType}
+            onChange={(e) => update("operatorType", e.target.value)}
+            className="mx-in"
+            {...fieldA11y("operatorType")}
+          >
+            <option value="">Select organization type</option>
+            {OPERATOR_TYPES.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="pl" className={labelClass}>
+            What are you planning?
+          </label>
+          <select
+            id="pl"
+            required
+            value={formData.planning}
+            onChange={(e) => update("planning", e.target.value)}
+            className="mx-in"
+            {...fieldA11y("planning")}
+          >
+            <option value="">Select one</option>
+            {PLANNING_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="hm" className={labelClass}>
+            About how many founders?{" "}
+            <span className="font-normal text-steel-400">(optional)</span>
+          </label>
+          <input
+            id="hm"
+            type="text"
+            inputMode="text"
+            maxLength={60}
+            value={formData.founderCount}
+            onChange={(e) => update("founderCount", e.target.value)}
+            className="mx-in"
+            {...fieldA11y("founderCount")}
+          />
         </div>
       )}
 

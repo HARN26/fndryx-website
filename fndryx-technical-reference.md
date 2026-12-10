@@ -55,6 +55,9 @@ Next.js marketing site for FNDRYx.io — "The capital-readiness exchange" for fo
 ```
 src/app/
 ├── page.tsx                              # Homepage (Dec 2026 launch design): Hero, Problem, HowItWorks (with Who it's for), IsIsNot, Join, inside MotionRoot
+├── programs/
+│   ├── page.tsx                          # "For programs and regions" (Dec 2026): Hero, Job, WhatYouGet, Ways, Steps, Contact, inside MotionRoot
+│   └── opengraph-image.tsx               # Re-exports the site share image
 ├── layout.tsx                            # Root layout, font variables, global metadata, JSON-LD, RSS discovery, skip link
 ├── globals.css                           # Tailwind v4 @theme tokens + brand defaults
 ├── not-found.tsx                         # "Signal lost." 404 page (new style, Nov 2026)
@@ -92,11 +95,13 @@ Rebuilt for the Dec 2026 launch design (design files in `design/`). Their visibl
 - `Nav.tsx` — Server component, not sticky. Takes `links` and `cta`; with none it shows the home page's (How it works, Who it's for, For programs, "Join the founder list"). From `lg` the links sit in a row; below `lg`: logo, the button, and a menu button (`NavMenu.tsx`, a `<details>` that works without JavaScript)
 - `Footer.tsx` — Server component. Wordmark, "The data layer of the startup ecosystem.", the page's own links plus Privacy Policy and LinkedIn, privacy@fndryx.io, then the broker-dealer line and address (fixed wording). kevin@fndryx.io is not shown anywhere on the site
 - `FounderLinks.tsx` — Kevin and Patrick as text links to LinkedIn, beside the form. No photos
-- `JoinForm.tsx` — Client component: the form panel. Role switch (values `founder` / `operator` / `capital_provider`, unchanged). Founder shows "Company stage" and "Join the founder list"; Program, university, event or region shows "Contact FNDRYx"; Investor shows "Stay in touch". Any link marked `data-role` (hero chips, audience cards) pre-selects the role, as does `?role=` in the address. Validates on the page first (rules in `src/lib/join-form.ts`), then posts to `/api/founder-forge`
+- `JoinForm.tsx` — Client component: the form panel. Role switch (values `founder` / `operator` / `capital_provider`, unchanged). `source="home"`: Founder shows "Company stage" and "Join the founder list"; Program, university, event or region shows "Contact FNDRYx"; Investor shows "Stay in touch". Any link marked `data-role` (hero chips, audience cards) pre-selects the role, as does `?role=` in the address. `source="programs"`: no role switch (saved as `operator`); Organization type (six options), "What are you planning?" (five options) and the optional "About how many founders?". Validates on the page first (rules in `src/lib/join-form.ts`), then posts to `/api/founder-forge`
 - `home/Hero.tsx` — Tagline H1, sub-line, button, "See how it works", three audience chips, the never-pay line. Map: `public/images/home/us-map-states.svg` with the outline of the highlighted states drawn over it (`home/map-outline.ts`), pulsing rings and the x. Under the text on phones
 - `home/Problem.tsx` — Two panels: an empty record and a record that fills in. Side by side from `lg`, stacked on phones
 - `home/HowItWorks.tsx` — How it works and Who it's for as one section: three steps, the vertical FNDRY mark, three audience cards. Desktop: one horizontal line that wraps down and splits three ways. Phones: one line down the left edge with stops
 - `home/IsIsNot.tsx` — "What FNDRYx is, and is not." Holds `FIRST_RUN_LINK`: put the article's address there and the first-run line becomes a link
+- `programs/Sections.tsx` — The six sections of the Programs page. This page does not use the word "your"
+- `programs/LineItems.tsx` — Items under one line with a dot above each (What you get, How it works). On phones the line runs down the left
 - `home/Join.tsx` — "Get on the list.": text, founder links and the form. Section id `join`, with an empty `#founder-forge` anchor kept for old links
 - `SiteAnalytics.tsx` — Client component wrapping Vercel `<Analytics />` with the privacy guard (see External Services)
 - `blog/MdxComponents.tsx` — Component map for `MDXRemote` (Journal, currently down)
@@ -113,7 +118,7 @@ Removed in Dec 2026 with the old home page: `FactsRow`, `Gap`, `SignalTimeline`,
 - `design-tokens.ts` — Colors, fonts, spacing, type scales
 - `blog.ts` — MDX reading / parsing utilities
 - `motion.ts` — The movement switch (`MOTION_ON`)
-- `join-form.ts` — Role list, company stage list, `validateJoin()` and the generic error message. Used by both the join form and `/api/founder-forge`, so the page and server check the same rules
+- `join-form.ts` — Role list, company stage list, the Programs page lists (organization type, planning), `validateJoin()` and the generic error message. Used by both the join form and `/api/founder-forge`, so the page and server check the same rules
 - `title-utils.ts` — Parses and strips the orange italic accent syntax in post titles. Exports `parseTitleAccents(title)` (returns ordered segments with `accent` flags for rendering) and `stripTitleAccents(title)` (returns plain text for tab titles, RSS, OG metadata, sr-only H1, and image alt). Authors wrap accent words in single asterisks in the frontmatter `title` field — e.g., `"The Most *Inefficient* Market in America"`.
 
 ### Public Assets (public/)
@@ -279,11 +284,11 @@ If any step fails, the pull request shows a red X. Read the failing step's log f
 ```
 [Browser]
   → validateJoin() on the page (src/lib/join-form.ts); stops here with a plain message if anything is missing
-  → POST /api/founder-forge (JSON body: source, role, fullName, email, company, stage?)
+  → POST /api/founder-forge (JSON body: source, role, fullName, email, company, stage? | operatorType, planning, founderCount? from the Programs page)
        ↓
 [Vercel Serverless Function: src/app/api/founder-forge/route.ts]
   ├─ Validate env vars (FORMSPREE_ENDPOINT, RESEND_API_KEY) → 500 + generic message if missing (detail logged only)
-  ├─ validateJoin() again: required fields, email format, role, and company stage against the list → 400 + plain message and field name
+  ├─ validateJoin() again: required fields, email format, role, and company stage / organization type / planning against the lists → 400 + plain message and field name
   ├─ Save to Formspree. If the save fails → 500 + generic message, so the visitor can try again (Dec 2026; it used to fail silently)
   └─ Send Resend email with role-specific template (Reply-To kevin@fndryx.io). If only the email fails, the visitor still sees the confirmation (the entry is saved); detail goes to the Vercel function log
        ↓
