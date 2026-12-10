@@ -1,70 +1,17 @@
-type LogoSize = "sm" | "md" | "lg" | "xl";
-type LogoVariant = "dark" | "light";
-type ResponsiveSize = { base: LogoSize; md?: LogoSize; lg?: LogoSize };
-
-const baseClass: Record<LogoSize, string> = {
-  sm: "text-2xl",
-  md: "text-4xl",
-  lg: "text-6xl",
-  xl: "text-8xl",
-};
-
-const mdClass: Record<LogoSize, string> = {
-  sm: "md:text-2xl",
-  md: "md:text-4xl",
-  lg: "md:text-6xl",
-  xl: "md:text-8xl",
-};
-
-const lgClass: Record<LogoSize, string> = {
-  sm: "lg:text-2xl",
-  md: "lg:text-4xl",
-  lg: "lg:text-6xl",
-  xl: "lg:text-8xl",
-};
-
-function resolveSizeClasses(size: LogoSize | ResponsiveSize): string {
-  if (typeof size === "string") return baseClass[size];
-  const parts = [baseClass[size.base]];
-  if (size.md) parts.push(mdClass[size.md]);
-  if (size.lg) parts.push(lgClass[size.lg]);
-  return parts.join(" ");
-}
-
+// The FNDRYx wordmark as text: FNDRY in Syne 800, the x in Playfair italic,
+// orange (#c2410c). Size comes from the caller's font-size class.
 export default function Logo({
-  size = "md",
-  variant = "dark",
-  sizeClassName,
+  sizeClassName = "text-2xl",
 }: {
-  size?: LogoSize | ResponsiveSize;
-  variant?: LogoVariant;
-  /** Font-size classes (e.g. "text-5xl lg:text-7xl"); overrides `size`. */
+  /** Font-size classes, e.g. "text-2xl". */
   sizeClassName?: string;
 }) {
-  const fndryColor = variant === "dark" ? "text-steel-100" : "text-steel-800";
-  const xColor = variant === "dark" ? "text-fire-400" : "text-fire-500";
-  const sizeClasses = sizeClassName ?? resolveSizeClasses(size);
-
   return (
     <span
-      className={`inline-flex items-baseline leading-none ${sizeClasses}`}
+      className={`inline-flex items-baseline font-display font-extrabold leading-none tracking-[0.04em] text-steel-100 ${sizeClassName}`}
     >
-      <span
-        className={`font-display font-extrabold ${fndryColor}`}
-        style={{ letterSpacing: "-0.03em" }}
-      >
-        FNDRY
-      </span>
-      <span
-        className={`font-serif italic font-normal ${xColor}`}
-        style={{
-          marginLeft: "-0.05em",
-          position: "relative",
-          top: "0.05em",
-        }}
-      >
-        x
-      </span>
+      FNDRY
+      <span className="font-serif font-normal italic text-fire-600">x</span>
     </span>
   );
 }

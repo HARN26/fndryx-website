@@ -38,9 +38,9 @@ const playfair = localFont({
 });
 
 const SITE_URL = "https://fndryx.io";
-const SITE_TITLE = "FNDRYx — The readiness record for early-stage capital";
+const SITE_TITLE = "FNDRYx: The data layer of the startup ecosystem";
 const SITE_DESCRIPTION =
-  "FNDRYx helps founders build a readiness record: a structured assessment, a founder report built from their own answers and, with consent, check-ins every 21 days.";
+  "FNDRYx is the data layer of the startup ecosystem. Founders take a structured readiness assessment and get a report built from their own answers. Programs and regions get combined results.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

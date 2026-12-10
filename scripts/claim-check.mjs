@@ -89,9 +89,9 @@ const ALLOWED = [
   "not a placement service",
   // Founder stage options on the join form (the founder's revenue band,
   // not FNDRYx figures)
-  "Revenue <$100K",
-  "Revenue $100K–$1M",
-  "Revenue $1M+",
+  "Under $100K in annual revenue",
+  "$100K to $1M in annual revenue",
+  "Over $1M in annual revenue",
 ];
 
 function normalize(text) {

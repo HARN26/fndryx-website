@@ -54,11 +54,11 @@ Next.js marketing site for FNDRYx.io — "The capital-readiness exchange" for fo
 ### Pages and API routes (src/app/)
 ```
 src/app/
-├── page.tsx                              # Homepage: Hero, FactsRow, Gap, Problem, HowItWorks, WhyItHolds, GrandRapids, WhoItsFor, FounderForgeForm
+├── page.tsx                              # Homepage (Dec 2026 launch design): Hero, Problem, HowItWorks (with Who it's for), IsIsNot, Join, inside MotionRoot
 ├── layout.tsx                            # Root layout, font variables, global metadata, JSON-LD, RSS discovery, skip link
 ├── globals.css                           # Tailwind v4 @theme tokens + brand defaults
 ├── not-found.tsx                         # "Signal lost." 404 page (new style, Nov 2026)
-├── opengraph-image.tsx                   # Site-wide share image: official wordmark SVG + "The readiness record for early-stage capital." on navy, Milwaukee pour photo on the right (src/lib/og/)
+├── opengraph-image.tsx                   # Site-wide share image: official wordmark SVG + "The data layer of the startup ecosystem." on dark steel, no photo (src/lib/og/)
 ├── apple-icon.tsx                        # 180×180 home-screen icon and structured-data logo: official wordmark SVG, fitted
 ├── icon.tsx                              # 32×32 favicon: Playfair italic x (font from @fontsource)
 ├── twitter-image.tsx                     # Re-exports the OG image for Twitter cards
@@ -85,28 +85,35 @@ src/content/
 ```
 
 ### Components (src/components/)
-- `Logo.tsx` — Reusable styled logo. Props: `size` (sm/md/lg/xl OR responsive object `{ base, md?, lg? }`), `variant` (dark/light), `sizeClassName` (font-size classes that override `size`; used for the nav 32px, hero 48–72px and footer 48px wordmarks)
-- `Button.tsx` — Brand-spec button. Variants: primary (solid fire-400, steel-900 text, 6px radius, lighter on hover; the `btn-primary` utility), secondary (plain text link, underlined on hover; `text-link`), ghost. Default padding `px-6 py-3.5` unless the caller passes padding. **Default `type="button"`** (must opt into submit explicitly). Links styled as buttons use `className="btn-primary px-… py-…"` directly
-- `Nav.tsx` — Server component. Sticky, solid steel-900 background (no scroll listener). Wordmark 32px (28px under 380px wide). From `lg` up: How it works, Grand Rapids, Who it's for, Journal and a "Join the founder list" button. Below `lg`: a short "Join" button plus a `<details>` "Menu" that works without JavaScript and closes on tap. Links live in `NAV_LINKS`. Team removed Nov 2, 2026 (back when the advisors are added)
-- `Footer.tsx` — Server component on steel-950. Left: 48px wordmark and "The readiness record for early-stage capital." at 20px; links (How it works, Grand Rapids, Journal, Privacy Policy, LinkedIn with inline SVG mark); contact (kevin@fndryx.io, privacy@fndryx.io). Bottom row: broker-dealer disclaimer, © 2026 FNDRYx, Inc. and the Covington address. The Midwest House "Partner" mark and the Team link were removed Nov 2, 2026
-- `Hero.tsx` — Server component. Large FNDRYx wordmark (48px phones, 60px from 640px, 72px from `lg`; `role="img"`, label "FNDRYx") left-aligned above the H1 (Kevin, Nov 2, 2026), then H1 "The readiness record for early-stage capital.", subhead, "Join the founder list" button and a text link. From `lg` up the foundry photo bleeds off the right edge with a navy fade; below `lg` it is a band under the text. Art-directed `<picture>` built with `getImageProps`: the tall `hero-foundry-pour.jpg` for desktop, the wide crop `hero-foundry-pour-wide.jpg` for the phone/tablet band (the band is the phone LCP element, so it must stay light). `fetchPriority="high"`, eager
-- `FactsRow.tsx` — One line under the hero between hairlines: the stacked gray Midwest House logo (32px), a thin divider and "Live now with the Midwest House Grand Rapids Summit" linking to the event page (cleared by Ted, Nov 2, 2026). The other two facts were removed Nov 2, 2026. Past tense after the Summit (PR 8)
-- `Gap.tsx` — "The gap": 16% / 9% figures, the 28-state line, the US map (`public/images/home/us-map-midwest.svg`) with legend, and the sources footnote
-- `SignalTimeline.tsx` — G1 graphic, inline SVG with real text and a screen-reader description. Seven markers and speckles from `lg` up; four markers, no speckles below
-- `Problem.tsx` — "The problem" on steel-950: heading, body and the G1 signal timeline
-- `HowItWorks.tsx` — "Three steps, then a record." Assess / Report / Check in in three open columns joined by a thin line, then the G2 record strip: 17 bars (one per 21-day check-in), height 38% to 100%, color steel-700 to fire-400 eased by t^0.8
-- `GrandRapids.tsx` — "Live now" section (id `grand-rapids`). Photo: The Theater at Bamboo (the Summit venue) with the event details on the projection screen. From `xl` (1280px) the full photo fills the section with a navy fade on the left; below `xl` a closer crop of the stage is a band above the text so the screen stays readable (`<picture>` built with `getImageProps`, lazy). Text contrast over the photo checked at 1280/1440/1920: body ≥5.1:1, headline ≥4.2:1. Attendee note with kevin@fndryx.io. Past tense after the Summit (PR 8), including a past-tense screen
+Rebuilt for the Dec 2026 launch design (design files in `design/`). Their visible text is the approved copy, word for word: do not reword it in code.
+- `MotionRoot.tsx` — Client wrapper around each page that runs the movement (see "Movement" below)
+- `Logo.tsx` — The wordmark as text: FNDRY in Syne 800, the x in Playfair italic, orange `#c2410c`. Prop: `sizeClassName`
+- `Button.tsx` — Brand button. Primary is the `btn-primary` utility: solid `#c2410c`, white text, darker on hover. **Default `type="button"`**
+- `Nav.tsx` — Server component, not sticky. Takes `links` and `cta`; with none it shows the home page's (How it works, Who it's for, For programs, "Join the founder list"). From `lg` the links sit in a row; below `lg`: logo, the button, and a menu button (`NavMenu.tsx`, a `<details>` that works without JavaScript)
+- `Footer.tsx` — Server component. Wordmark, "The data layer of the startup ecosystem.", the page's own links plus Privacy Policy and LinkedIn, privacy@fndryx.io, then the broker-dealer line and address (fixed wording). kevin@fndryx.io is not shown anywhere on the site
+- `FounderLinks.tsx` — Kevin and Patrick as text links to LinkedIn, beside the form. No photos
+- `JoinForm.tsx` — Client component: the form panel. Role switch (values `founder` / `operator` / `capital_provider`, unchanged). Founder shows "Company stage" and "Join the founder list"; Program, university, event or region shows "Contact FNDRYx"; Investor shows "Stay in touch". Any link marked `data-role` (hero chips, audience cards) pre-selects the role, as does `?role=` in the address. Validates on the page first (rules in `src/lib/join-form.ts`), then posts to `/api/founder-forge`
+- `home/Hero.tsx` — Tagline H1, sub-line, button, "See how it works", three audience chips, the never-pay line. Map: `public/images/home/us-map-states.svg` with the outline of the highlighted states drawn over it (`home/map-outline.ts`), pulsing rings and the x. Under the text on phones
+- `home/Problem.tsx` — Two panels: an empty record and a record that fills in. Side by side from `lg`, stacked on phones
+- `home/HowItWorks.tsx` — How it works and Who it's for as one section: three steps, the vertical FNDRY mark, three audience cards. Desktop: one horizontal line that wraps down and splits three ways. Phones: one line down the left edge with stops
+- `home/IsIsNot.tsx` — "What FNDRYx is, and is not." Holds `FIRST_RUN_LINK`: put the article's address there and the first-run line becomes a link
+- `home/Join.tsx` — "Get on the list.": text, founder links and the form. Section id `join`, with an empty `#founder-forge` anchor kept for old links
 - `SiteAnalytics.tsx` — Client component wrapping Vercel `<Analytics />` with the privacy guard (see External Services)
-- `WhoItsFor.tsx` — "One record, three audiences." Founders / Programs and regions / Capital partners in open columns split by hairlines. Program and capital links reload with `?role=` so the form opens on that role. Counsel-cleared data lines (Jake, Nov 2, 2026), with the "groups of five" wording removed by Kevin the same day
-- `WhyItHolds.tsx` — "Software can be copied. Time, consent, and discipline can't." On steel-950, right after How it works (it took the removed founder report's place, Nov 2, 2026). Three columns with inline-SVG diagrams: G3 (two rows of 17 ticks), G4 (one founder connected only to the organizations they opted in to), G5 (three stepped bars). Consent line: "Founders decide who sees their record. Nothing with their name on it is shared until they opt in, and they can always see who's following." (matches the Privacy Policy: named sharing is opt-in, founders can see who follows them). "What FNDRYx doesn't do" was removed
-- `Team.tsx` — **Not on the site** (removed from the page Nov 2, 2026 until the two advisors are added). Kevin and Patrick (bio approved by Patrick, Nov 2, 2026), square photos at 144px (`public/images/team/`), "Based in Covington, Kentucky." To bring it back: import it in `src/app/page.tsx` and re-add the `/#team` links in Nav and Footer
-- `FounderForgeForm.tsx` — Client component for the interest list. Join layout: "Get on the list." and the promise on the left, the form in a panel on the right; no icon library (inline chevron SVG). Section id `join`, with an empty `#founder-forge` anchor kept for old links. Roles: Founder / Program, university or event organizer / Investor or capital partner (values `founder` / `operator` / `capital_provider`, unchanged so `?role=` links still work). Conditional Stage / Organization type / Capital type field by role. Validates on the page first (shared rules in `src/lib/join-form.ts`), focuses the first bad field, shows only plain error messages. Submit label and success message vary by role
-- `blog/MdxComponents.tsx` — Component map for `MDXRemote` covering h2/h3, p, a (with focus ring; external link auto-handling — any href starting with `http://` or `https://` auto-applies `target="_blank"` and `rel="noopener noreferrer"`; internal links stay same-tab), strong, em, lists, blockquote (fire-400 border + italic Playfair), inline code, pre, hr, img
+- `blog/MdxComponents.tsx` — Component map for `MDXRemote` (Journal, currently down)
+
+Removed in Dec 2026 with the old home page: `FactsRow`, `Gap`, `SignalTimeline`, `WhyItHolds`, `GrandRapids`, `WhoItsFor`, `Team`, `FounderForgeForm`, and their photos.
+
+### Movement
+- **The switch:** `MOTION_ON` in `src/lib/motion.ts`. One line, every page. `false` = nothing moves and every graphic shows finished.
+- Visitors whose device asks for reduced motion, and visitors without JavaScript, always get the finished state. Adding `?motion=off` to an address shows that page with movement off.
+- How it works: `MotionRoot` carries `data-motion` and one flag per sequence (`data-p0` to `data-p5`). Styles in `globals.css` ("Dec 2026 launch design") show the "before" state only while `data-motion="on"` and a flag is `off`. A sequence starts when its trigger (`data-seq="p1"`) is about 60% on screen; sequences wait for the one before, up to 1.2 seconds. An element joins sequence N with the class `aN`.
+- Only lines, dots, the x and a few labels inside graphics move. Animations use transform and opacity so scrolling stays smooth.
 
 ### Shared Libraries (src/lib/)
 - `design-tokens.ts` — Colors, fonts, spacing, type scales
 - `blog.ts` — MDX reading / parsing utilities
-- `join-form.ts` — Role list, Stage / Organization type / Capital type lists, `validateJoin()` and the generic error message. Used by both the join form and `/api/founder-forge`, so the page and server check the same rules
+- `motion.ts` — The movement switch (`MOTION_ON`)
+- `join-form.ts` — Role list, company stage list, `validateJoin()` and the generic error message. Used by both the join form and `/api/founder-forge`, so the page and server check the same rules
 - `title-utils.ts` — Parses and strips the orange italic accent syntax in post titles. Exports `parseTitleAccents(title)` (returns ordered segments with `accent` flags for rendering) and `stripTitleAccents(title)` (returns plain text for tab titles, RSS, OG metadata, sr-only H1, and image alt). Authors wrap accent words in single asterisks in the frontmatter `title` field — e.g., `"The Most *Inefficient* Market in America"`.
 
 ### Public Assets (public/)
@@ -115,15 +122,14 @@ public/
 ├── images/
 │   ├── blog/               # Journal cover images
 │   ├── campaigns/          # Founder Signal images (kept off the homepage)
-│   ├── home/               # Homepage photos, map, Midwest House logo
-│   └── team/               # Headshots
+│   └── home/               # The hero map (us-map-states.svg)
 ```
 The Next.js starter SVGs (file, globe, next, vercel, window) were removed in Nov 2026.
 
 ### Redirects (next.config.ts)
 - `/capital-partners`, `/accelerators` → `/` (307). Their page code was removed in Nov 2026.
 - `/raise-right` → `/` (308).
-- `/grand-rapids` → `/#grand-rapids` (307), the short link for slides and QR codes. After the Summit (Dec 3, 2026), point it at `/` (PR 8).
+- `/grand-rapids` → `/` (307). The short link from the Summit slides and QR codes; its section was removed in Dec 2026.
 
 ## Design System (Nov 2026)
 
@@ -273,13 +279,13 @@ If any step fails, the pull request shows a red X. Read the failing step's log f
 ```
 [Browser]
   → validateJoin() on the page (src/lib/join-form.ts); stops here with a plain message if anything is missing
-  → POST /api/founder-forge (JSON body: role, fullName, email, company, stage? | operatorType? | type?)
+  → POST /api/founder-forge (JSON body: source, role, fullName, email, company, stage?)
        ↓
 [Vercel Serverless Function: src/app/api/founder-forge/route.ts]
   ├─ Validate env vars (FORMSPREE_ENDPOINT, RESEND_API_KEY) → 500 + generic message if missing (detail logged only)
-  ├─ validateJoin() again: required fields, email format, role, and stage / organization type / capital type against the lists → 400 + plain message and field name
-  ├─ Forward to Formspree (best-effort, logs error but doesn't block)
-  └─ Send Resend email with role-specific template (Reply-To kevin@fndryx.io). Any failure → 500 + generic message; technical detail goes to the Vercel function log only
+  ├─ validateJoin() again: required fields, email format, role, and company stage against the list → 400 + plain message and field name
+  ├─ Save to Formspree. If the save fails → 500 + generic message, so the visitor can try again (Dec 2026; it used to fail silently)
+  └─ Send Resend email with role-specific template (Reply-To kevin@fndryx.io). If only the email fails, the visitor still sees the confirmation (the entry is saved); detail goes to the Vercel function log
        ↓
 [Submitter inbox]  ← receives confirmation email
 [Kevin inbox]      ← receives Formspree notification

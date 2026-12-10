@@ -8,8 +8,7 @@ type SubmitBody = {
   email: string;
   company: string;
   stage?: string;
-  type?: string;
-  operatorType?: string;
+  source?: string;
 };
 
 const FROM = "FNDRYx <forge@fndryx.io>";
@@ -52,8 +51,7 @@ function founderEmail(fullName: string) {
   const html = wrapHtml(`
     <p ${GREETING}>Hi ${escapeHtml(fullName)},</p>
     <p ${P}>Thanks for joining the FNDRYx founder list.</p>
-    <p ${P}>FNDRYx opens through partner programs and events, and we'll email you when one fits your company. You'll take a structured readiness assessment and get a founder report built from your own answers. With your consent, you can then check in every 21 days. Founders never pay for their own assessment.</p>
-    <p ${P}>If you're attending Midwest House Summit in Grand Rapids, your personal link is in your invitation email from FNDRYx.</p>
+    <p ${P}>FNDRYx opens through partner programs and events, and we'll email you when one fits your company. You'll take a structured readiness assessment and get a founder report built from your own answers. With your consent, a short check-in every 21 days, starting January 2027. Founders never pay for their own assessment.</p>
     <p ${P}>Questions? Just reply.</p>
     ${SIGN_OFF_HTML}
   `);
@@ -61,9 +59,7 @@ function founderEmail(fullName: string) {
 
 Thanks for joining the FNDRYx founder list.
 
-FNDRYx opens through partner programs and events, and we'll email you when one fits your company. You'll take a structured readiness assessment and get a founder report built from your own answers. With your consent, you can then check in every 21 days. Founders never pay for their own assessment.
-
-If you're attending Midwest House Summit in Grand Rapids, your personal link is in your invitation email from FNDRYx.
+FNDRYx opens through partner programs and events, and we'll email you when one fits your company. You'll take a structured readiness assessment and get a founder report built from your own answers. With your consent, a short check-in every 21 days, starting January 2027. Founders never pay for their own assessment.
 
 Questions? Just reply.
 
@@ -96,12 +92,12 @@ ${SIGN_OFF_TEXT}`;
 function capitalEmail(fullName: string) {
   const html = wrapHtml(`
     <p ${GREETING}>Hi ${escapeHtml(fullName)},</p>
-    <p ${P}>Thanks for your interest in FNDRYx. We're building the readiness record for early-stage founders in the middle of the country. Today, investors see aggregates only. We'll reply personally within two business days.</p>
+    <p ${P}>Thanks for your interest in FNDRYx. We'll reply personally within two business days.</p>
     ${SIGN_OFF_HTML}
   `);
   const text = `Hi ${fullName},
 
-Thanks for your interest in FNDRYx. We're building the readiness record for early-stage founders in the middle of the country. Today, investors see aggregates only. We'll reply personally within two business days.
+Thanks for your interest in FNDRYx. We'll reply personally within two business days.
 
 ${SIGN_OFF_TEXT}`;
   return {
@@ -137,9 +133,9 @@ export async function POST(request: Request) {
     email: str(raw?.email),
     company: str(raw?.company),
     stage: str(raw?.stage),
-    type: str(raw?.type),
-    operatorType: str(raw?.operatorType),
   };
+  // Which page the entry came from. Saved with the entry.
+  const source = raw?.source === "programs" ? "programs" : "home";
 
   const check = validateJoin(fields);
   if (!check.ok) {
@@ -150,8 +146,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { role, fullName, email, company, stage, type, operatorType } =
-    fields as SubmitBody;
+  const { role, fullName, email, company, stage } = fields as SubmitBody;
 
   try {
     const formspreePayload: Record<string, string> = {
@@ -159,12 +154,14 @@ export async function POST(request: Request) {
       fullName,
       email,
       company,
+      source,
     };
     if (role === "founder" && stage) formspreePayload.stage = stage;
-    if (role === "capital_provider" && type) formspreePayload.type = type;
-    if (role === "operator" && operatorType)
-      formspreePayload.operatorType = operatorType;
 
+    // Save first. If the save fails, say so: the visitor sees the error
+    // message and can try again, instead of a confirmation for an entry that
+    // was never stored.
+    let saved = false;
     try {
       const fsRes = await fetch(formspreeEndpoint, {
         method: "POST",
@@ -174,6 +171,7 @@ export async function POST(request: Request) {
         },
         body: JSON.stringify(formspreePayload),
       });
+      saved = fsRes.ok;
       if (!fsRes.ok) {
         const text = await fsRes.text().catch(() => "");
         console.error(
@@ -183,27 +181,35 @@ export async function POST(request: Request) {
     } catch (fsErr) {
       console.error("Formspree forward error:", fsErr);
     }
-
-    const resend = new Resend(resendApiKey);
-    const tmpl =
-      role === "founder"
-        ? founderEmail(fullName)
-        : role === "capital_provider"
-          ? capitalEmail(fullName)
-          : operatorEmail(fullName);
-
-    const { error: sendError } = await resend.emails.send({
-      from: FROM,
-      to: [email],
-      replyTo: REPLY_TO,
-      subject: tmpl.subject,
-      html: tmpl.html,
-      text: tmpl.text,
-    });
-
-    if (sendError) {
-      console.error("Resend send error:", sendError);
+    if (!saved) {
       return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 });
+    }
+
+    // The entry is saved. If the confirmation email fails, the visitor still
+    // gets the confirmation on the page: showing an error here would only
+    // make them send the entry twice.
+    try {
+      const resend = new Resend(resendApiKey);
+      const tmpl =
+        role === "founder"
+          ? founderEmail(fullName)
+          : role === "capital_provider"
+            ? capitalEmail(fullName)
+            : operatorEmail(fullName);
+
+      const { error: sendError } = await resend.emails.send({
+        from: FROM,
+        to: [email],
+        replyTo: REPLY_TO,
+        subject: tmpl.subject,
+        html: tmpl.html,
+        text: tmpl.text,
+      });
+      if (sendError) {
+        console.error("Resend send error (entry was saved):", sendError);
+      }
+    } catch (mailErr) {
+      console.error("Resend send error (entry was saved):", mailErr);
     }
 
     return NextResponse.json({ success: true });
