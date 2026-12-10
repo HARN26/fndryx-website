@@ -432,3 +432,10 @@ Rebuilt the home page to the Dec 9 final launch design (`design/fndryx-launch-ho
 - Confirmation wording: removed the Summit invitation sentence (page and email), removed two out-of-date sentences from the investor email, check-ins "starting January 2027" in the founder email.
 - `/grand-rapids` now goes to the top of the home page.
 
+### December 10, 2026 — Launch redesign: changes from Kevin's review
+
+- Only one travelling x at a time: parts play strictly in turn, and corners hand the x over at the same instant and spot.
+- One pace setting for all movement (`PACE` in `src/lib/motion.ts`), set about 12% quicker than the design files.
+- Home page, Programs and regions card: the label "COMBINED, NO NAMES" is now "AGGREGATE", and the sentence ends at "as a group." (the design file in `design/` still shows the old wording).
+- Programs page: in What you get and How it works, the x lands at the end of the line and stays.
+

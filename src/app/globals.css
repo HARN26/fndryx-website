@@ -235,7 +235,7 @@
     background: var(--color-steel-400);
     transform: scaleX(var(--mx-on, 1));
     transform-origin: left top;
-    transition: transform 0.7s linear;
+    transition: transform calc(0.7s * var(--mx-pace, 1)) linear;
   }
   .mx-t.mx-v > i {
     transform: scaleY(var(--mx-on, 1));
@@ -253,7 +253,7 @@
   /* Fade in. */
   .mx-f {
     opacity: var(--mx-on, 1);
-    transition: opacity 0.4s;
+    transition: opacity calc(0.4s * var(--mx-pace, 1));
   }
 
   /* Numbered box on the How it works line. */
@@ -304,7 +304,7 @@
   /* The x the mark lands on: outlined first, then filled. */
   .mx-bx {
     filter: drop-shadow(0 0 10px rgba(148, 163, 184, 0.55));
-    transition: filter 0.5s 1.7s;
+    transition: filter calc(0.5s * var(--mx-pace, 1)) calc(1.7s * var(--mx-pace, 1));
   }
   .mx-bx text {
     fill: var(--color-fire-600);
@@ -312,13 +312,13 @@
     stroke-width: 3px;
     stroke-linejoin: round;
     paint-order: stroke fill;
-    transition: fill 0.5s 1.7s;
+    transition: fill calc(0.5s * var(--mx-pace, 1)) calc(1.7s * var(--mx-pace, 1));
   }
 
   /* Logo at the foot of the record panel: the lit copy wipes in from the top. */
   .mx-lgf {
     clip-path: inset(-16px -16px -16px -16px);
-    transition: clip-path 0.6s linear 2.93s;
+    transition: clip-path calc(0.6s * var(--mx-pace, 1)) linear calc(2.93s * var(--mx-pace, 1));
   }
 
   [data-motion="on"]
@@ -402,6 +402,29 @@
       top: 100%;
       opacity: var(--o1, 0);
     }
+  }
+  /* An x that lands and stays (Programs page): it ends at full strength and
+     sits at the end of its line. With movement off it simply sits there. */
+  .mx-x.mx-stay {
+    --o1: 1;
+    opacity: 1;
+  }
+  .mx-x.mx-stay.mx-kx {
+    left: var(--b);
+  }
+  .mx-x.mx-stay.mx-ky {
+    top: 100%;
+  }
+  [data-motion="on"]
+    :is(
+      [data-p0="off"] .a0,
+      [data-p1="off"] .a1,
+      [data-p2="off"] .a2,
+      [data-p3="off"] .a3,
+      [data-p4="off"] .a4,
+      [data-p5="off"] .a5
+    ).mx-x.mx-stay {
+    opacity: 0;
   }
   .mx-j0 {
     --o0: 1;
@@ -489,10 +512,10 @@
     }
   }
   [data-motion="on"][data-p0="on"] .mx-ol path {
-    animation: mx-ol 1.8s ease-out 2.3s both;
+    animation: mx-ol calc(1.8s * var(--mx-pace, 1)) ease-out calc(2.3s * var(--mx-pace, 1)) both;
   }
   [data-motion="on"][data-p0="on"] .mx-ol {
-    animation: mx-og 1.8s ease-out 2.3s both;
+    animation: mx-og calc(1.8s * var(--mx-pace, 1)) ease-out calc(2.3s * var(--mx-pace, 1)) both;
   }
 
   /* Problem section, last two stretches of the x (down the left edge toward
@@ -500,18 +523,18 @@
      On desktop the x arrives here from the stretch before (a joint); on
      phones this is where it reappears, so it fades in. */
   .mx-w-drop {
-    --w: 3.3s;
+    --w: calc(3.3s * var(--mx-pace, 1));
   }
   .mx-w-head {
-    --w: 3.55s;
+    --w: calc(3.55s * var(--mx-pace, 1));
   }
   @media (min-width: 1024px) {
     .mx-w-drop {
-      --w: 4.94s;
+      --w: calc(4.94s * var(--mx-pace, 1));
       --o0: 1;
     }
     .mx-w-head {
-      --w: 5.19s;
+      --w: calc(5.19s * var(--mx-pace, 1));
     }
   }
 
