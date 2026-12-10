@@ -3,7 +3,7 @@ import { t } from "@/lib/motion";
 import { MAP_OUTLINE } from "./map-outline";
 
 // Hero (Dec 2026 launch design): the tagline, one button, three audience
-// chips, and the muted US map with the outlined group of states, the pulsing
+// chips (the never-pay line under them was removed Dec 10), and the muted US map with the outlined group of states, the pulsing
 // rings and the x at its center. On phones the map sits under the text.
 const chipClass =
   "rounded-[20px] border border-steel-600 px-4 py-[9px] font-medium text-steel-200 transition-colors hover:border-steel-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-steel-100";
@@ -50,9 +50,6 @@ export default function Hero() {
               Investor
             </Link>
           </div>
-          <p className="mt-[18px] text-[15px] text-steel-200">
-            Founders never pay for their own assessment.
-          </p>
         </div>
 
         <div className="min-w-0 lg:flex-[1_1_420px]">

@@ -448,4 +448,6 @@ New page at `/programs`, "For programs and regions", built to the Dec 9 final la
 - One pace setting for all movement (`PACE` in `src/lib/motion.ts`), set about 12% quicker than the design files.
 - Home page, Programs and regions card: the label "COMBINED, NO NAMES" is now "AGGREGATE", and the sentence ends at "as a group." (the design file in `design/` still shows the old wording).
 - Programs page: in What you get and How it works, the x lands at the end of the line and stays.
+- Home page hero: the line "Founders never pay for their own assessment." was removed (it stays in the "is not" list).
+- Home page, "FNDRYx is": "Combined results for programs" is now "Aggregate results for programs", and its sentence "No founder names and no company names." was cut.
 
