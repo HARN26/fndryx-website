@@ -7,4 +7,4 @@
 // Visitors whose device asks for reduced motion always get the finished
 // state, whatever this says. To look at a page with movement off without
 // changing this file, add ?motion=off to its address.
-export const MOTION_ON = true;
+export const MOTION_ON = false;
