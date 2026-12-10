@@ -366,39 +366,48 @@
   .mx-x.mx-x-lg {
     font-size: 34px;
   }
+  /* The x moves at one steady pace from start to end. It fades in over the
+     first 8% and out over the last 8%, except at a joint: where one stretch
+     hands the x to the next (a corner), the first ends at full strength
+     (mx-j1) and the next starts at full strength (mx-j0), at the same
+     instant and the same spot, so there is only ever one x on screen. */
   @keyframes mx-kx {
     0% {
       left: var(--a);
-      opacity: 0;
+      opacity: var(--o0, 0);
     }
-    6% {
+    8% {
       opacity: 1;
     }
-    90% {
-      left: var(--b);
+    92% {
       opacity: 1;
     }
     100% {
       left: var(--b);
-      opacity: 0;
+      opacity: var(--o1, 0);
     }
   }
   @keyframes mx-ky {
     0% {
       top: 0;
-      opacity: 0;
+      opacity: var(--o0, 0);
     }
-    12% {
+    8% {
       opacity: 1;
     }
-    88% {
-      top: 100%;
+    92% {
       opacity: 1;
     }
     100% {
       top: 100%;
-      opacity: 0;
+      opacity: var(--o1, 0);
     }
+  }
+  .mx-j0 {
+    --o0: 1;
+  }
+  .mx-j1 {
+    --o1: 1;
   }
   [data-motion="on"]
     :is(
@@ -409,7 +418,8 @@
       [data-p4="on"] .a4,
       [data-p5="on"] .a5
     ).mx-x {
-    animation: var(--k) var(--d) linear var(--w, 0s) both;
+    /* No fill: the x is hidden before its start time and after its end. */
+    animation: var(--k) var(--d) linear var(--w, 0s);
   }
   .mx-kx {
     --k: mx-kx;
@@ -485,7 +495,10 @@
     animation: mx-og 1.8s ease-out 2.3s both;
   }
 
-  /* Start times that differ between the phone and desktop layouts. */
+  /* Problem section, last two stretches of the x (down the left edge toward
+     How it works). Start times differ between the phone and desktop layouts.
+     On desktop the x arrives here from the stretch before (a joint); on
+     phones this is where it reappears, so it fades in. */
   .mx-w-drop {
     --w: 3.3s;
   }
@@ -494,10 +507,28 @@
   }
   @media (min-width: 1024px) {
     .mx-w-drop {
-      --w: 4.6s;
+      --w: 4.94s;
+      --o0: 1;
     }
     .mx-w-head {
-      --w: 4.85s;
+      --w: 5.19s;
+    }
+  }
+
+  /* A sequence finished at once (flag "done"): no drawing, no fading. */
+  :is(
+      [data-p0="done"] .a0,
+      [data-p1="done"] .a1,
+      [data-p2="done"] .a2,
+      [data-p3="done"] .a3,
+      [data-p4="done"] .a4,
+      [data-p5="done"] .a5
+    ) {
+    transition: none !important;
+
+    & > i,
+    & text {
+      transition: none !important;
     }
   }
 
