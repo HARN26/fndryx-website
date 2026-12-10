@@ -7,9 +7,9 @@ const nextConfig: NextConfig = {
       { source: "/capital-partners", destination: "/", permanent: false },
       { source: "/accelerators", destination: "/", permanent: false },
       { source: "/raise-right", destination: "/", permanent: true },
-      // Short link for slides and QR codes (cleared by Ted). After the Summit
-      // (Dec 3, 2026) point it at "/" (PR 8).
-      { source: "/grand-rapids", destination: "/#grand-rapids", permanent: false },
+      // Short link used on Summit slides and QR codes. The Summit section is
+      // gone (Dec 2026 launch design), so it goes to the top of the home page.
+      { source: "/grand-rapids", destination: "/", permanent: false },
       // The Journal is down until the outlet launches (Kevin, Nov 4, 2026).
       // Temporary on purpose: remove these when pieces return as fresh releases.
       { source: "/blog", destination: "/", permanent: false },

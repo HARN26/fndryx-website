@@ -38,7 +38,7 @@ export default async function Icon() {
           fontStyle: "italic",
           fontWeight: 400,
           fontSize: 32,
-          color: "#f97316",
+          color: "#c2410c",
           lineHeight: 1,
         }}
       >

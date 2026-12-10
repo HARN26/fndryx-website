@@ -417,3 +417,28 @@ First of eight PRs from the Nov 2 audit and upgrade plan. Words and form behavio
 **Lessons / notes:**
 - `lucide-react@1.11.0` does not export brand icons (LinkedIn isn't in the package). Used an inline SVG in `Footer.tsx` with `currentColor` so the hover color transition works identically to a lucide icon. Reinforces the existing punch-list item to pin lucide to a known-good version at next dep audit.
 - When extending the FNDRYx logo treatment beyond the `<Logo />` component (e.g., inline in headings or bylines), use Tailwind utilities directly: `font-display font-extrabold tracking-[-0.03em]` for FNDRY and `font-serif italic font-normal text-fire-400 -ml-[0.05em] relative top-[0.05em] inline-block` for the x. The `top` offset (0.05em) is tuned for the wordmark; if it ever looks optically off at very large or very small sizes, that's the value to nudge.
+
+### December 2026 — Launch redesign: home page (Issue #17)
+
+Rebuilt the home page to the Dec 9 final launch design (`design/fndryx-launch-home-2026-12-09.html`), ahead of the Substack article on the Grand Rapids Summit.
+
+- New tagline everywhere: "The data layer of the startup ecosystem." (H1, page title, meta description, footer, link preview image).
+- Sections: hero with the map, The problem (two panels), How it works + Who it's for (one section), What FNDRYx is and is not, Get on the list.
+- Removed: the Midwest House strip, The gap, Why it holds, the Grand Rapids section, team photos, the foundry and theater photos, kevin@fndryx.io.
+- Steel palette; orange `#c2410c` for the x and buttons, `#ea580c` for small labels.
+- Movement: five scroll-triggered sequences behind one switch (`src/lib/motion.ts`). Reduced motion, no JavaScript or `?motion=off` show the finished state.
+- Phone layout designed for this build (the design file was desktop only).
+- Form: roles relabelled, "organization type" and "capital type" dropped on the home form, new revenue-band labels, a failed save now shows the error message instead of a false confirmation.
+- Confirmation wording: removed the Summit invitation sentence (page and email), removed two out-of-date sentences from the investor email, check-ins "starting January 2027" in the founder email.
+- `/grand-rapids` now goes to the top of the home page.
+
+### December 10, 2026 — Launch redesign: changes from Kevin's review
+
+- Only one travelling x at a time: parts play strictly in turn, and corners hand the x over at the same instant and spot.
+- One pace setting for all movement (`PACE` in `src/lib/motion.ts`), set about 12% quicker than the design files.
+- Home page, Programs and regions card: the label "COMBINED, NO NAMES" is now "AGGREGATE", and the sentence ends at "as a group." (the design file in `design/` still shows the old wording).
+- Programs page: in What you get and How it works, the x lands at the end of the line and stays.
+- Home page hero: the line "Founders never pay for their own assessment." was removed (it stays in the "is not" list).
+- Home page, "FNDRYx is": "Combined results for programs" is now "Aggregate results for programs", and its sentence "No founder names and no company names." was cut.
+- "Aggregate results" replaces "combined results" in the home page's meta description (the Privacy Policy keeps "combined results").
+

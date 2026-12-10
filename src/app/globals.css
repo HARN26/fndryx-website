@@ -14,6 +14,8 @@
   --color-fire-300: #fb923c;
   --color-fire-400: #f97316;
   --color-fire-500: #ea580c;
+  /* The x and buttons (Dec 2026 launch design). */
+  --color-fire-600: #c2410c;
   --color-fire-700: #9a3412;
   --color-fire-800: #7c2d12;
   --color-fire-900: #431407;
@@ -98,10 +100,10 @@
   line-height: var(--text-label--line-height);
   letter-spacing: var(--text-label--letter-spacing);
   text-transform: uppercase;
-  color: var(--color-fire-400);
+  color: var(--color-fire-500);
 }
 
-/* Primary button: solid fire-400, steel-900 text (6.4:1), 6px radius,
+/* Primary button: solid fire-600 (#c2410c), white text (5.2:1), 6px radius,
    color change on hover. No gradient, glow or lift. Padding comes from the
    caller (Tailwind px-/py- classes) so sizes never fight each other. */
 @utility btn-primary {
@@ -110,8 +112,8 @@
   justify-content: center;
   gap: 0.5rem;
   border-radius: 6px;
-  background-color: var(--color-fire-400);
-  color: var(--color-steel-900);
+  background-color: var(--color-fire-600);
+  color: #ffffff;
   font-family: var(--font-body);
   font-weight: 700;
   line-height: 1.25;
@@ -119,7 +121,7 @@
   cursor: pointer;
 
   &:hover {
-    background-color: var(--color-fire-300);
+    background-color: var(--color-fire-700);
   }
 
   &:focus-visible {
@@ -162,5 +164,449 @@
     margin-top: 3rem;
     margin-bottom: 3rem;
     display: block;
+  }
+}
+
+/* ------------------------------------------------------------------------
+   Dec 2026 launch design: page frame, small pieces and movement.
+
+   Movement works like this. Each page is wrapped in <MotionRoot>, which
+   carries data-motion and one data-pN flag per sequence (p0 to p5).
+   - data-motion="on": graphics start in their "before" state and each
+     sequence plays when its flag flips to "on" (see MotionRoot.tsx).
+   - Anything else ("static" or "off"): every graphic shows finished and
+     nothing moves. That is what visitors get with the switch off
+     (src/lib/motion.ts), with reduced motion, or without JavaScript.
+   An element joins sequence N with the class aN.
+   ------------------------------------------------------------------------ */
+
+/* Page column: 1120px wide, 40px side padding (20px on phones). */
+@utility wrap {
+  width: 100%;
+  max-width: 70rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (min-width: 768px) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Underlined text link (hero second link, card links, founder links). */
+@utility lnk {
+  color: var(--color-steel-100);
+  font-weight: 700;
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+  border-radius: 2px;
+
+  &:hover {
+    color: var(--color-steel-300);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-steel-100);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* "Before" flag: 0 while a sequence is waiting, 1 once it has started. */
+  [data-motion="on"]
+    :is(
+      [data-p0="off"] .a0,
+      [data-p1="off"] .a1,
+      [data-p2="off"] .a2,
+      [data-p3="off"] .a3,
+      [data-p4="off"] .a4,
+      [data-p5="off"] .a5
+    ) {
+    --mx-on: 0;
+  }
+
+  /* Line: a dark track with a lighter fill that draws along it. */
+  .mx-t {
+    position: relative;
+    background: var(--color-steel-700);
+  }
+  .mx-t > i {
+    position: absolute;
+    inset: 0;
+    background: var(--color-steel-400);
+    transform: scaleX(var(--mx-on, 1));
+    transform-origin: left top;
+    transition: transform calc(0.7s * var(--mx-pace, 1)) linear;
+  }
+  .mx-t.mx-v > i {
+    transform: scaleY(var(--mx-on, 1));
+  }
+  /* Vertical on phones, horizontal from 1024px. */
+  .mx-t.mx-r > i {
+    transform: scaleY(var(--mx-on, 1));
+  }
+  @media (min-width: 1024px) {
+    .mx-t.mx-r > i {
+      transform: scaleX(var(--mx-on, 1));
+    }
+  }
+
+  /* Fade in. */
+  .mx-f {
+    opacity: var(--mx-on, 1);
+    transition: opacity calc(0.4s * var(--mx-pace, 1));
+  }
+
+  /* Numbered box on the How it works line. */
+  .mx-nb {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    box-sizing: border-box;
+    border: 2px solid var(--color-steel-400);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--color-steel-100);
+    background: var(--color-steel-900);
+    transition:
+      border-color 0.3s,
+      color 0.3s;
+  }
+
+  /* Dot on a line (Programs page, and the phone stops on the home page). */
+  .mx-nd {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border: 2px solid var(--color-steel-400);
+    border-radius: 50%;
+    background: var(--color-steel-400);
+    transition:
+      border-color 0.3s,
+      background 0.3s;
+  }
+
+  /* One letter of the vertical FNDRY mark. */
+  .mx-lt {
+    width: 64px;
+    height: 40px;
+    background: var(--color-steel-900);
+    text-align: center;
+    font: 800 38px/40px var(--font-display), sans-serif;
+    color: var(--color-steel-100);
+    transition: color 0.3s;
+  }
+
+  /* The x the mark lands on: outlined first, then filled. */
+  .mx-bx {
+    filter: drop-shadow(0 0 10px rgba(148, 163, 184, 0.55));
+    transition: filter calc(0.5s * var(--mx-pace, 1)) calc(1.7s * var(--mx-pace, 1));
+  }
+  .mx-bx text {
+    fill: var(--color-fire-600);
+    stroke: var(--color-fire-600);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+    transition: fill calc(0.5s * var(--mx-pace, 1)) calc(1.7s * var(--mx-pace, 1));
+  }
+
+  /* Logo at the foot of the record panel: the lit copy wipes in from the top. */
+  .mx-lgf {
+    clip-path: inset(-16px -16px -16px -16px);
+    transition: clip-path calc(0.6s * var(--mx-pace, 1)) linear calc(2.93s * var(--mx-pace, 1));
+  }
+
+  [data-motion="on"]
+    :is(
+      [data-p0="off"] .a0,
+      [data-p1="off"] .a1,
+      [data-p2="off"] .a2,
+      [data-p3="off"] .a3,
+      [data-p4="off"] .a4,
+      [data-p5="off"] .a5
+    ) {
+    &.mx-nb {
+      border-color: var(--color-steel-600);
+      color: var(--color-steel-400);
+    }
+    &.mx-nd {
+      border-color: var(--color-steel-600);
+      background: var(--color-steel-900);
+    }
+    &.mx-lt {
+      color: var(--color-steel-700);
+    }
+    &.mx-bx {
+      filter: none;
+    }
+    &.mx-bx text {
+      fill: var(--color-steel-900);
+    }
+    &.mx-lgf {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  /* The travelling x. Hidden unless its sequence is playing. */
+  .mx-x {
+    position: absolute;
+    transform: translate(-50%, -56%);
+    font: italic 400 28px/1 var(--font-serif), serif;
+    color: var(--color-fire-600);
+    text-shadow: 0 0 12px var(--color-fire-500);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 2;
+  }
+  .mx-x.mx-x-lg {
+    font-size: 34px;
+  }
+  /* The x moves at one steady pace from start to end. It fades in over the
+     first 8% and out over the last 8%, except at a joint: where one stretch
+     hands the x to the next (a corner), the first ends at full strength
+     (mx-j1) and the next starts at full strength (mx-j0), at the same
+     instant and the same spot, so there is only ever one x on screen. */
+  @keyframes mx-kx {
+    0% {
+      left: var(--a);
+      opacity: var(--o0, 0);
+    }
+    8% {
+      opacity: 1;
+    }
+    92% {
+      opacity: 1;
+    }
+    100% {
+      left: var(--b);
+      opacity: var(--o1, 0);
+    }
+  }
+  @keyframes mx-ky {
+    0% {
+      top: 0;
+      opacity: var(--o0, 0);
+    }
+    8% {
+      opacity: 1;
+    }
+    92% {
+      opacity: 1;
+    }
+    100% {
+      top: 100%;
+      opacity: var(--o1, 0);
+    }
+  }
+  /* An x that lands and stays (Programs page): it ends at full strength and
+     sits at the end of its line. With movement off it simply sits there. */
+  .mx-x.mx-stay {
+    --o1: 1;
+    opacity: 1;
+  }
+  .mx-x.mx-stay.mx-kx {
+    left: var(--b);
+  }
+  .mx-x.mx-stay.mx-ky {
+    top: 100%;
+  }
+  [data-motion="on"]
+    :is(
+      [data-p0="off"] .a0,
+      [data-p1="off"] .a1,
+      [data-p2="off"] .a2,
+      [data-p3="off"] .a3,
+      [data-p4="off"] .a4,
+      [data-p5="off"] .a5
+    ).mx-x.mx-stay {
+    opacity: 0;
+  }
+  .mx-j0 {
+    --o0: 1;
+  }
+  .mx-j1 {
+    --o1: 1;
+  }
+  [data-motion="on"]
+    :is(
+      [data-p0="on"] .a0,
+      [data-p1="on"] .a1,
+      [data-p2="on"] .a2,
+      [data-p3="on"] .a3,
+      [data-p4="on"] .a4,
+      [data-p5="on"] .a5
+    ).mx-x {
+    /* No fill: the x is hidden before its start time and after its end. */
+    animation: var(--k) var(--d) linear var(--w, 0s);
+  }
+  .mx-kx {
+    --k: mx-kx;
+  }
+  .mx-ky {
+    --k: mx-ky;
+  }
+
+  /* Hero map: pulsing rings and the outline of the highlighted states. */
+  .mx-ring {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    border: 2px solid var(--color-steel-400);
+    border-radius: 50%;
+    opacity: 0;
+  }
+  @keyframes mx-rg {
+    0% {
+      transform: scale(0.5);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(3.4);
+      opacity: 0;
+    }
+  }
+  [data-motion="on"] .mx-ring {
+    animation: mx-rg 2.4s ease-out infinite;
+  }
+  .mx-ol path {
+    stroke-width: 2px;
+  }
+  .mx-ol {
+    filter: drop-shadow(0 0 3px rgba(148, 163, 184, 0.5));
+  }
+  [data-motion="on"] .mx-ol {
+    filter: none;
+  }
+  [data-motion="on"] .mx-ol path {
+    opacity: 0;
+  }
+  @keyframes mx-ol {
+    0% {
+      opacity: 0;
+      stroke-width: 2px;
+    }
+    35% {
+      opacity: 1;
+      stroke-width: 7px;
+    }
+    100% {
+      opacity: 1;
+      stroke-width: 2px;
+    }
+  }
+  @keyframes mx-og {
+    0% {
+      filter: none;
+    }
+    35% {
+      filter: drop-shadow(0 0 14px #94a3b8);
+    }
+    100% {
+      filter: drop-shadow(0 0 3px rgba(148, 163, 184, 0.5));
+    }
+  }
+  [data-motion="on"][data-p0="on"] .mx-ol path {
+    animation: mx-ol calc(1.8s * var(--mx-pace, 1)) ease-out calc(2.3s * var(--mx-pace, 1)) both;
+  }
+  [data-motion="on"][data-p0="on"] .mx-ol {
+    animation: mx-og calc(1.8s * var(--mx-pace, 1)) ease-out calc(2.3s * var(--mx-pace, 1)) both;
+  }
+
+  /* Problem section, last two stretches of the x (down the left edge toward
+     How it works). Start times differ between the phone and desktop layouts.
+     On desktop the x arrives here from the stretch before (a joint); on
+     phones this is where it reappears, so it fades in. */
+  .mx-w-drop {
+    --w: calc(3.3s * var(--mx-pace, 1));
+  }
+  .mx-w-head {
+    --w: calc(3.55s * var(--mx-pace, 1));
+  }
+  @media (min-width: 1024px) {
+    .mx-w-drop {
+      --w: calc(4.94s * var(--mx-pace, 1));
+      --o0: 1;
+    }
+    .mx-w-head {
+      --w: calc(5.19s * var(--mx-pace, 1));
+    }
+  }
+
+  /* A sequence finished at once (flag "done"): no drawing, no fading. */
+  :is(
+      [data-p0="done"] .a0,
+      [data-p1="done"] .a1,
+      [data-p2="done"] .a2,
+      [data-p3="done"] .a3,
+      [data-p4="done"] .a4,
+      [data-p5="done"] .a5
+    ) {
+    transition: none !important;
+
+    & > i,
+    & text {
+      transition: none !important;
+    }
+  }
+
+  /* Struck-through heading in the "is not" list. */
+  .mx-no {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-steel-400);
+    text-decoration-thickness: 2px;
+  }
+
+  /* Form fields. 16px on phones so iOS does not zoom the page on focus. */
+  .mx-in {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--color-steel-900);
+    border: 1px solid var(--color-steel-700);
+    border-radius: 8px;
+    color: var(--color-steel-100);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.4;
+    padding: 11px 12px;
+    margin: 6px 0 16px;
+  }
+  .mx-in::placeholder {
+    color: var(--color-steel-500);
+  }
+  .mx-in:focus-visible {
+    outline: 2px solid var(--color-steel-100);
+    outline-offset: 2px;
+  }
+  @media (min-width: 1024px) {
+    .mx-in {
+      font-size: 14px;
+    }
+  }
+}
+
+/* Safety net: if a device asks for reduced motion, nothing moves even if a
+   script has switched movement on. */
+@media (prefers-reduced-motion: reduce) {
+  .mx-t > i,
+  .mx-f,
+  .mx-nb,
+  .mx-nd,
+  .mx-lt,
+  .mx-bx,
+  .mx-bx text,
+  .mx-lgf {
+    transition: none !important;
+  }
+  .mx-x,
+  .mx-ring,
+  .mx-ol,
+  .mx-ol path {
+    animation: none !important;
   }
 }
