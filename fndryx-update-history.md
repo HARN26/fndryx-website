@@ -453,3 +453,12 @@ New page at `/programs`, "For programs and regions", built to the Dec 9 final la
 - "Aggregate results" replaces "combined results" in the home page's meta description (the Privacy Policy keeps "combined results").
 - Programs page: "aggregate results" replaces "combined results" (headline now "An aggregate picture of where founders stand."); four lines about using the results say plain "the results". One "combined" stays as a verb in the first What you get card.
 
+### December 15, 2026 — A protected page
+
+New address `/brief`, readable only with a password (HARN26/fndryx-assessment#185). How it works, Kevin's steps, adding or removing a password and the one-step takedown: `docs/protected-page.md`.
+
+- The password is checked on the server. Until it matches, no response contains anything from the page. Wrong passwords are slowed; more than 10 tries in 10 minutes locks a visitor out.
+- The page file is not in the repository. It lives in a private Vercel Blob store and is read with Vercel's short-lived token.
+- Live site only: previews answer "not found". Never cached by a shared cache; marked noindex.
+- Not in the sitemap, menu, footer or `robots.txt`; the rest of the site is unchanged.
+- New tests (`npm test`, `npm run test:store`) run in CI after the build.

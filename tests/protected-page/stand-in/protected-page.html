@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Stand-in page</title>
+<!-- A made-up stand-in for the protected page, used only by the tests. -->
+<!-- Like the real file it loads web fonts and carries its own styles and script. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Stand+In+Sans:wght@400;700&display=swap">
+<style>
+  :root { --ink: #102030; --paper: #fbfaf6; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Stand In Sans", sans-serif; }
+  main { max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); margin: 0 0 1rem; }
+  #styled-box { width: 100%; max-width: 30rem; height: 4rem; background: rgb(12, 34, 56); border-radius: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin: 2rem 0; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }
+  footer { margin-top: 3rem; font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>STAND-IN MARKER ALPHA</h1>
+  <p>This is a made-up page. Nothing on it is real.</p>
+  <div id="styled-box" aria-hidden="true"></div>
+  <div class="grid">
+    <div class="card"><h2>Card one</h2><p>STAND-IN MARKER BRAVO</p><p>Example figure: 1,234 stand-in units.</p></div>
+    <div class="card"><h2>Card two</h2><p>STAND-IN MARKER CHARLIE</p><p>Example figure: 56.7 stand-in percent.</p></div>
+    <div class="card"><h2>Card three</h2><p>Plain filler text for the layout check.</p></div>
+  </div>
+  <p id="script-output">script has not run</p>
+  <footer>STAND-IN MARKER OMEGA</footer>
+</main>
+<script>
+  // Proves the page's own script runs. The marker text is built here, so it
+  // appears in the page only once the script has run.
+  document.getElementById("script-output").textContent =
+    ["STAND-IN", "MARKER", "DELTA", "FROM", "SCRIPT"].join(" ");
+</script>
+</body>
+</html>
