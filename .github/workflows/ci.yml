@@ -1,5 +1,6 @@
 # Runs on every pull request and on every push to main.
-# Lint, claim check (scripts/claim-check.mjs), then a production build.
+# Lint, claim check (scripts/claim-check.mjs), a production build, then the
+# protected page tests (docs/protected-page.md).
 name: CI
 
 on:
@@ -17,9 +18,9 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, claim check, build
+    name: Lint, claim check, build, tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
 
@@ -45,3 +46,21 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Protected page tests (stand-in page, no secrets)
+        run: npm test
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      # Proves a file in a private Blob store has no public address, against a
+      # test-only store that holds only the made-up stand-in. GitHub never
+      # passes secrets to pull requests from forks; there this step reports the
+      # test as skipped. Anywhere else a missing secret fails the step.
+      - name: Protected page store test (test-only store)
+        run: npm run test:store
+        env:
+          PROTECTED_PAGE_TEST_BLOB_TOKEN: ${{ secrets.PROTECTED_PAGE_TEST_BLOB_TOKEN }}
+          PROTECTED_PAGE_TEST_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}

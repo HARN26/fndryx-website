@@ -67,6 +67,8 @@ src/app/
 ├── twitter-image.tsx                     # Re-exports the OG image for Twitter cards
 ├── sitemap.ts                            # Dynamic sitemap (homepage + /blog + per-post URLs)
 ├── robots.ts                             # robots.txt
+├── brief/
+│   └── route.ts                          # A protected page: password checked on the server, file from a private Blob store (docs/protected-page.md). Not in the sitemap, menu or robots.txt
 ├── api/
 │   └── founder-forge/
 │       └── route.ts                      # POST: validate → Formspree forward → Resend email
@@ -264,6 +266,8 @@ Added Nov 2026 (PR 2 of the website plan). Both workflows live in `.github/workf
 1. `npm run lint`
 2. `npm run claim-check` (`scripts/claim-check.mjs`)
 3. `npm run build`
+4. `npm test`: protected page tests with a made-up stand-in page (`tests/protected-page/`, see `docs/protected-page.md`)
+5. `npm run test:store`: protected page test against a test-only private Blob store (GitHub secret `PROTECTED_PAGE_TEST_BLOB_TOKEN`; skipped for pull requests from forks)
 
 If any step fails, the pull request shows a red X. Read the failing step's log for the file and line.
 
