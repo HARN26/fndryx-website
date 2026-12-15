@@ -96,8 +96,17 @@ if ($StoreBaseUrl -eq "") {
   $id = $StoreId.Trim() -replace "^store_", ""
   $StoreBaseUrl = "https://$id.private.blob.vercel-storage.com"
 }
+$localBytes = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $FilePath))
+
+# Before any request: the phrase must be in your own copy of the file, or the
+# checks below would prove nothing.
+if (-not [Text.Encoding]::UTF8.GetString($localBytes).Contains($phrase)) {
+  Write-Host "Your phrase is not in your file as typed. Copy plain words from one line of the file and run again. Nothing was checked." -ForegroundColor Yellow
+  exit 2
+}
+
 $sha = [Security.Cryptography.SHA256]::Create()
-$localHash = [BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $FilePath))))
+$localHash = [BitConverter]::ToString($sha.ComputeHash($localBytes))
 
 # 1. No password: the form only.
 $r = Invoke-Check "GET" "$Site$Address" $null
@@ -115,7 +124,7 @@ Test-Headers $r "wrong password"
 # 3. The right password: the whole file, unchanged.
 $r = Invoke-Check "POST" "$Site$Address" $password
 Report ($r.Status -eq 200) "right password : answers (status $($r.Status))"
-Report ($r.Text.Contains($phrase)) "right password : your phrase IS in the response"
+Report ($r.Text.Contains($phrase)) "right password : your phrase was found, as expected"
 $servedHash = [BitConverter]::ToString($sha.ComputeHash($r.Bytes))
 Report ($servedHash -eq $localHash) "right password : the response is your file byte for byte ($($r.Bytes.Length) bytes)"
 $head = $r.Text

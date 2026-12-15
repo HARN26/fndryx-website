@@ -51,6 +51,8 @@ Do these in order. Screen names in Vercel may differ a little from the ones belo
 3. Give it a plain name that says nothing about the page.
 4. Connect it to the project `fndryx-website-brpv` for **Production only**. Untick Preview and Development.
 
+**If Vercel says "BLOB_STORE_ID already in use, set a prefix":** a store is already connected to the project, often the test store (see "Test-only store" below). **Never set a prefix.** Cancel, open the project's **Storage** tab, disconnect the store that should not be there, then connect this one again.
+
 ### 2. Use the short-lived token, not a permanent key
 
 1. Project → **Settings** → **Security** → **OIDC Federation**: make sure it is on.
@@ -69,9 +71,11 @@ Project → **Settings** → **Environment Variables** → **Add**, once per gro
 
 Project → **Firewall** → new custom rule:
 
-- **If:** `@vercel/firewall` with the ID `protected-page`.
-- **Then:** Rate limit, fixed window, **600 seconds**, **10 requests**, keyed by **IP address**.
+- **If:** `@vercel/firewall` **with rate limit ID** `protected-page`.
+- **Then:** Rate limit, fixed window, **600 seconds**, **10 requests**.
 - Save and publish.
+
+The rule then shows **"1 Keys: API controlled"**. That is expected: the site itself tells the firewall who the visitor is (their IP address), so there is no key to pick on this screen.
 
 Without this rule the page stays closed ("not available").
 
@@ -95,7 +99,7 @@ From the repository folder:
 powershell -ExecutionPolicy Bypass -File .\scripts\protected-page-check.ps1
 ```
 
-It asks for four things:
+It asks for four things. It first confirms your phrase is in your own copy of the file, and stops before sending anything if it is not.
 
 - a phrase from your file (plain words, no punctuation),
 - one of the passwords,
@@ -137,10 +141,15 @@ The code shows the page only when Vercel says it is running the live site. A pre
 
 One test proves, against Vercel's real service, that a file in a private store cannot be read at its own address. It needs a separate store that holds only the made-up stand-in page.
 
-1. Vercel → **Storage** → **Create** → **Blob** → **Private**. Give it a plain name, e.g. "test store".
+1. Vercel → **Storage** → **Create** → **Blob** → **Private**. Give it a plain name, e.g. "test store". Create it from the team's **Storage** page, not from inside the project.
 2. Do **not** connect it to any project.
-3. On the store's page, copy its read-write key (`BLOB_READ_WRITE_TOKEN`, starting `vercel_blob_rw_`).
-4. GitHub → `HARN26/fndryx-website` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**:
+3. **Check it did not get connected anyway.** Creating a store from inside the project connects it to the project and sets `BLOB_STORE_ID` for Production and Preview. So after creating it:
+   - open project `fndryx-website-brpv` → **Storage** tab. If the test store is listed, **disconnect** it;
+   - open project → **Settings** → **Environment Variables**. `BLOB_STORE_ID` must appear only once, for **Production only**, with the live store's ID.
+
+   If Vercel says "BLOB_STORE_ID already in use, set a prefix", a store is already connected. **Never set a prefix**: cancel and check the Storage tab as above.
+4. On the store's page, copy its read-write key (`BLOB_READ_WRITE_TOKEN`, starting `vercel_blob_rw_`).
+5. GitHub → `HARN26/fndryx-website` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**:
    - **Name:** `PROTECTED_PAGE_TEST_BLOB_TOKEN`
    - **Secret:** the key you copied.
 
