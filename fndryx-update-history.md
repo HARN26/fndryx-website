@@ -462,3 +462,8 @@ New address `/brief`, readable only with a password (HARN26/fndryx-assessment#18
 - Live site only: previews answer "not found". Never cached by a shared cache; marked noindex.
 - Not in the sitemap, menu, footer or `robots.txt`; the rest of the site is unchanged.
 - New tests (`npm test`, `npm run test:store`) run in CI after the build.
+
+### December 15, 2026 — A protected page: fixes from the dry run
+
+- Guide (`docs/protected-page.md`): warns that creating the test store from inside the project connects it, and says how to check and disconnect it; never set a prefix when Vercel asks for one. Firewall rule wording now matches the screen ("with rate limit ID", "1 Keys: API controlled").
+- Check script: confirms the phrase is in the local file before sending any request; the right-password line now reads "your phrase was found, as expected".
