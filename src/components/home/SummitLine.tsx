@@ -8,8 +8,8 @@ export default function SummitLine() {
   return (
     <div className="border-b border-steel-800 bg-steel-950">
       <p className="wrap py-3 text-[15px] leading-normal text-steel-200">
-        Cincinnati Founder Summit, February 24: bring one hard decision, leave
-        with your next move and a 90-day plan.{" "}
+        The Founders Summit in Cincinnati, February 24: bring one hard decision,
+        leave with your next move and a 90-day plan.{" "}
         <Link href="/summit" className="lnk whitespace-nowrap">
           See the afternoon
         </Link>

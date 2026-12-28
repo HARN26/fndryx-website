@@ -470,9 +470,9 @@ New address `/brief`, readable only with a password (HARN26/fndryx-assessment#18
 
 ### January 2027 — Summit page
 
-New page at `/summit` for the Cincinnati Founder Summit (February 24, 2027), and one line above the home page hero that links to it. Settings and how to change them: `docs/summit-page.md`.
+New page at `/summit` for the Founders Summit in Cincinnati (February 24, 2027), and one line above the home page hero that links to it. Settings and how to change them: `docs/summit-page.md`.
 
-- Every "Get a seat" button opens the ticket page in a new tab. Without a ticket link the page is not published and the home page line is hidden.
+- Every "Reserve now" button opens the ticket page in a new tab. Without a ticket link the page is not published and the home page line is hidden.
 - No form and no movement on the page.
 - The wording check covers the page, with one exception for the $50 seat price there and in the home page line.
 - New tests (`npm run test:summit`) run in CI.

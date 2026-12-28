@@ -1,10 +1,10 @@
 // The approved Summit page copy, line by line in page order, for the page with
 // only the ticket link set. Header and footer are not part of it.
 export const COPY = [
-  "Cincinnati Founder Summit · Wednesday, February 24, 2027",
+  "Founders Summit - Cincinnati · Wednesday, February 24, 2027",
   "Bring one hard decision. Leave with your next move and a 90-day plan.",
   "An afternoon of work for early-stage founders, at a table of four or five. In collaboration with Midwest House.",
-  "Get a seat",
+  "Reserve now",
   "$50. Seats are limited.",
   "When",
   "Wednesday, February 24, 2027. Doors 12:30 pm. 1:00 to 4:40 pm, with a happy hour from 5:00",
@@ -50,11 +50,11 @@ export const COPY = [
   "Sponsor and partners",
   "In collaboration with Midwest House.",
   "One hard decision. One afternoon.",
-  "Get a seat",
+  "Reserve now",
   "$50. Seats are limited.",
 ];
-export const TITLE = "Cincinnati Founder Summit, February 24, 2027 | FNDRYx";
+export const TITLE = "Founders Summit - Cincinnati, February 24, 2027 | FNDRYx";
 export const DESCRIPTION =
   "An afternoon of work for early-stage founders in Cincinnati on February 24, 2027. Bring one hard decision. Leave with your next move and a 90-day plan.";
 export const HOME_LINE =
-  "Cincinnati Founder Summit, February 24: bring one hard decision, leave with your next move and a 90-day plan. See the afternoon";
+  "The Founders Summit in Cincinnati, February 24: bring one hard decision, leave with your next move and a 90-day plan. See the afternoon";

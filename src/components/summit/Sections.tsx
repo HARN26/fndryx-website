@@ -17,7 +17,7 @@ const rule = "border-t border-steel-700";
 type Seat = { ticketLink: string; salesClosed: boolean };
 
 // The button and the line under it, or the one line once sales have closed.
-function GetASeat({ ticketLink, salesClosed }: Seat) {
+function ReserveNow({ ticketLink, salesClosed }: Seat) {
   if (salesClosed)
     return <p className="font-bold text-steel-100">Ticket sales have closed.</p>;
   return (
@@ -28,7 +28,7 @@ function GetASeat({ ticketLink, salesClosed }: Seat) {
         rel="noopener noreferrer"
         className="btn-primary w-full px-[22px] py-[13px] sm:w-auto"
       >
-        Get a seat
+        Reserve now
       </a>
       <p className="mt-3 text-base text-steel-200">$50. Seats are limited.</p>
     </>
@@ -40,7 +40,7 @@ export function Top(seat: Seat) {
     <section>
       <div className={section}>
         <p className="mb-3.5 text-sm font-bold text-fire-500">
-          Cincinnati Founder Summit · Wednesday, February 24, 2027
+          Founders Summit - Cincinnati · Wednesday, February 24, 2027
         </p>
         <h1 className="mb-6 max-w-[820px] font-display text-[clamp(2.125rem,9vw,3.25rem)] font-bold leading-[1.05] tracking-[-0.02em] text-steel-100">
           Bring one hard decision. Leave with your next move and a{" "}
@@ -50,7 +50,7 @@ export function Top(seat: Seat) {
           An afternoon of work for early-stage founders, at a table of four or
           five. In collaboration with Midwest House.
         </p>
-        <GetASeat {...seat} />
+        <ReserveNow {...seat} />
       </div>
     </section>
   );
@@ -324,7 +324,7 @@ export function SponsorAndPartners({
           <p>In collaboration with Midwest House.</p>
           {sponsor && (
             <p>
-              {`Thank you to ${sponsor}, the sponsor of the Cincinnati Founder Summit.`}
+              {`Thank you to ${sponsor}, the sponsor of the Founders Summit in Cincinnati.`}
             </p>
           )}
           {localPartners && <p>{localPartners}</p>}
@@ -339,7 +339,7 @@ export function Closing(seat: Seat) {
     <section className="bg-steel-950">
       <div className={section}>
         <h2 className={`${h2} mb-6`}>One hard decision. One afternoon.</h2>
-        <GetASeat {...seat} />
+        <ReserveNow {...seat} />
       </div>
     </section>
   );

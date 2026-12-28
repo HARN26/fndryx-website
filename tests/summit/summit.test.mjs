@@ -188,10 +188,10 @@ describe("the built site", () => {
     }
   });
 
-  test("every Get a seat button, the header's too, opens the ticket link in a new tab", async () => {
+  test("every Reserve now button, the header's too, opens the ticket link in a new tab", async () => {
     for (const width of [390, 1280]) {
       const { page } = await open("ticketOnly", "/summit", width);
-      const buttons = page.getByRole("link", { name: "Get a seat" });
+      const buttons = page.getByRole("link", { name: "Reserve now" });
       assert.equal(await buttons.count(), 3);
       for (const b of await buttons.all()) {
         assert.equal(await b.getAttribute("href"), TICKET);
@@ -216,7 +216,7 @@ describe("the built site", () => {
       "Who leads the tables",
       FULL.SUMMIT_FIRESIDE_SPEAKER,
       FULL.SUMMIT_HAPPY_HOUR,
-      "Thank you to Example Sponsor Co, the sponsor of the Cincinnati Founder Summit.",
+      "Thank you to Example Sponsor Co, the sponsor of the Founders Summit in Cincinnati.",
       FULL.SUMMIT_LOCAL_PARTNERS,
       "Yes, a made-up answer.",
       "Your decision sheet (PDF)",
@@ -241,7 +241,7 @@ describe("the built site", () => {
       const { page, status } = await open("closed", "/summit", width);
       assert.equal(status, 200);
       const text = await page.locator("body").innerText();
-      assert.ok(!text.includes("Get a seat"));
+      assert.ok(!text.includes("Reserve now"));
       assert.ok(!text.includes("Seats are limited"));
       assert.equal(text.split(CLOSED).length - 1, 3, "header, top and bottom");
       assert.ok(!(await hrefs(page)).includes(TICKET));
@@ -254,7 +254,7 @@ describe("the built site", () => {
     assert.equal((await line.innerText()).replace(/\s+/g, " ").trim(), HOME_LINE);
     assert.equal(await on.page.getByRole("link", { name: "See the afternoon" }).getAttribute("href"), "/summit");
     const off = await open("closed", "/");
-    assert.ok(!(await off.page.content()).includes("Cincinnati Founder Summit"));
+    assert.ok(!(await off.page.content()).includes("Founders Summit"));
     const gap = await off.page.evaluate(
       () => document.querySelector("#top").getBoundingClientRect().top - document.querySelector("header").getBoundingClientRect().bottom,
     );

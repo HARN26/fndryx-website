@@ -24,7 +24,7 @@ export const dynamic = "force-static";
 export function generateMetadata(): Metadata {
   if (!readSummitSettings(process.env).ticketLink) return {};
   return {
-    title: { absolute: "Cincinnati Founder Summit, February 24, 2027 | FNDRYx" },
+    title: { absolute: "Founders Summit - Cincinnati, February 24, 2027 | FNDRYx" },
     description:
       "An afternoon of work for early-stage founders in Cincinnati on February 24, 2027. Bring one hard decision. Leave with your next move and a 90-day plan.",
     alternates: { canonical: "/summit" },
@@ -47,7 +47,7 @@ export default function SummitPage() {
     <div className="flex min-h-full flex-col bg-steel-900 font-body text-[17px] leading-[1.6] text-steel-300">
       <Nav
         links={LINKS}
-        cta={{ href: s.ticketLink, label: "Get a seat", newTab: true }}
+        cta={{ href: s.ticketLink, label: "Reserve now", newTab: true }}
         ctaClosed={s.salesClosed ? "Ticket sales have closed." : undefined}
       />
       <main id="main-content" tabIndex={-1} className="outline-none">
