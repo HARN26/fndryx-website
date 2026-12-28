@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { GENERIC_ERROR, validateJoin, type Role } from "@/lib/join-form";
+import {
+  FOUNDER_EMAIL_IS_PLACEHOLDER,
+  FOUNDER_EMAIL_PLACEHOLDER_LINE,
+  FOUNDER_EMAIL_SENTENCES,
+} from "@/lib/founder-confirmation";
 
 type SubmitBody = {
   role: Role;
@@ -50,19 +55,23 @@ const SIGN_OFF_HTML = `<p ${SIGNATURE}>Kevin Harnist and Patrick Tiettmeyer<br /
 const SIGN_OFF_TEXT = `Kevin Harnist and Patrick Tiettmeyer
 FNDRYx`;
 
+// The wording is in src/lib/founder-confirmation.ts (still a placeholder:
+// see there).
 function founderEmail(fullName: string) {
+  const body = FOUNDER_EMAIL_SENTENCES.join(" ");
+  const marker = FOUNDER_EMAIL_IS_PLACEHOLDER
+    ? FOUNDER_EMAIL_PLACEHOLDER_LINE
+    : "";
   const html = wrapHtml(`
+    ${marker ? `<p ${P}><strong>${escapeHtml(marker)}</strong></p>` : ""}
     <p ${GREETING}>Hi ${escapeHtml(fullName)},</p>
-    <p ${P}>Thanks for joining the FNDRYx founder list.</p>
-    <p ${P}>FNDRYx opens through partner programs and events, and we'll email you when one fits your company. You'll take a structured readiness assessment and get a founder report built from your own answers. With your consent, a short check-in every 21 days, starting January 2027. Founders never pay for their own assessment.</p>
+    <p ${P}>${escapeHtml(body)}</p>
     <p ${P}>Questions? Just reply.</p>
     ${SIGN_OFF_HTML}
   `);
-  const text = `Hi ${fullName},
+  const text = `${marker ? `${marker}\n\n` : ""}Hi ${fullName},
 
-Thanks for joining the FNDRYx founder list.
-
-FNDRYx opens through partner programs and events, and we'll email you when one fits your company. You'll take a structured readiness assessment and get a founder report built from your own answers. With your consent, a short check-in every 21 days, starting January 2027. Founders never pay for their own assessment.
+${body}
 
 Questions? Just reply.
 

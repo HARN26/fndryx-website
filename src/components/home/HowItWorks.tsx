@@ -32,7 +32,7 @@ const STEPS = [
   {
     n: "03",
     title: "Check in",
-    body: "With your consent, a short check-in every 21 days, starting January 2027. You can stop at any time.",
+    body: "With your consent, a short check-in every 21 days. You can stop at any time.",
   },
 ];
 

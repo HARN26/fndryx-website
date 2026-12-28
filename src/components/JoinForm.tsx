@@ -19,6 +19,10 @@ import {
   type Role,
   type Source,
 } from "@/lib/join-form";
+import {
+  FOUNDER_CONFIRMATION_HEADING,
+  FOUNDER_CONFIRMATION_SENTENCES,
+} from "@/lib/founder-confirmation";
 
 // The form panel (Dec 2026 launch design). It posts to /api/founder-forge,
 // which saves the entry to Formspree and sends the confirmation email.
@@ -59,8 +63,8 @@ const SUBMIT_LABEL: Record<Role, string> = {
 
 const SUCCESS: Record<Role, { heading: string; message: string }> = {
   founder: {
-    heading: "You’re on the list.",
-    message: "We’ll email you when a program or event fits your company.",
+    heading: FOUNDER_CONFIRMATION_HEADING,
+    message: FOUNDER_CONFIRMATION_SENTENCES.join(" "),
   },
   operator: {
     heading: "Thanks for reaching out.",

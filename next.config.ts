@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { FOUNDER_EMAIL_IS_PLACEHOLDER } from "./src/lib/founder-confirmation";
 
 const nextConfig: NextConfig = {
   async redirects() {
@@ -19,4 +21,18 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Placeholder wording must never reach the live site. Vercel builds the live
+// site with VERCEL_ENV=production; previews, CI and local builds go ahead.
+export default function config(phase: string): NextConfig {
+  if (
+    phase === PHASE_PRODUCTION_BUILD &&
+    process.env.VERCEL_ENV === "production" &&
+    FOUNDER_EMAIL_IS_PLACEHOLDER
+  ) {
+    throw new Error(
+      "Live-site build stopped: the founder confirmation e-mail still has placeholder wording. " +
+        "Put the final wording in src/lib/founder-confirmation.ts and set FOUNDER_EMAIL_IS_PLACEHOLDER to false.",
+    );
+  }
+  return nextConfig;
+}
