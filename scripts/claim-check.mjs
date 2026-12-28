@@ -27,6 +27,7 @@ const ROOT = process.cwd();
 const INCLUDE = [
   "src/app/page.tsx",
   "src/app/programs",
+  "src/app/summit",
   "src/app/layout.tsx",
   "src/app/opengraph-image.tsx",
   "src/app/twitter-image.tsx",
@@ -36,6 +37,7 @@ const INCLUDE = [
   "src/components",
   "src/lib/join-form.ts",
   "src/lib/shared-metadata.ts",
+  "src/lib/summit.ts",
 ];
 
 // Never scanned, even if under an included folder.
@@ -93,6 +95,16 @@ const ALLOWED = [
   "Under $100K in annual revenue",
   "$100K to $1M in annual revenue",
   "Over $1M in annual revenue",
+];
+
+// Exact sentences allowed in some files only.
+const ALLOWED_IN = [
+  // The Summit seat price (Kevin, Dec 28, 2026): the Summit page and the home
+  // page line that points to it. No other page may show a price.
+  {
+    files: ["src/components/summit/", "src/components/home/SummitLine.tsx"],
+    sentences: ["$50. Seats are limited.", '"$50"'],
+  },
 ];
 
 function normalize(text) {
@@ -163,6 +175,10 @@ for (const file of files) {
   const raw = readFileSync(join(ROOT, file), "utf8");
   let text = normalize(raw);
   for (const ok of ALLOWED) text = text.split(normalize(ok)).join(" ");
+  for (const { files: where, sentences } of ALLOWED_IN) {
+    if (!where.some((w) => file.startsWith(w))) continue;
+    for (const ok of sentences) text = text.split(normalize(ok)).join(" ");
+  }
   for (const [group, rules] of groups) {
     for (const rule of rules) {
       if (rule.re.test(text)) {

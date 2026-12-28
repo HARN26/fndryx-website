@@ -65,6 +65,10 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: 1
 
+      # Builds the site in four settings states and checks the Summit page in each.
+      - name: Summit page tests (made-up settings)
+        run: npm run test:summit
+
       # Proves a file in a private Blob store has no public address, against a
       # test-only store that holds only the made-up stand-in. GitHub never
       # passes secrets to pull requests from forks; there this step reports the

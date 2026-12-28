@@ -58,6 +58,9 @@ src/app/
 ├── programs/
 │   ├── page.tsx                          # "For programs and regions" (Dec 2026): Hero, Job, WhatYouGet, Ways, Steps, Contact, inside MotionRoot
 │   └── opengraph-image.tsx               # Re-exports the site share image
+├── summit/
+│   ├── page.tsx                          # The Summit page. Published only while its ticket link is set (docs/summit-page.md)
+│   └── opengraph-image.tsx               # Re-exports the site share image
 ├── layout.tsx                            # Root layout, font variables, global metadata, JSON-LD, RSS discovery, skip link
 ├── globals.css                           # Tailwind v4 @theme tokens + brand defaults
 ├── not-found.tsx                         # "Signal lost." 404 page (new style, Nov 2026)
@@ -104,6 +107,8 @@ Rebuilt for the Dec 2026 launch design (design files in `design/`). Their visibl
 - `home/IsIsNot.tsx` — "What FNDRYx is, and is not." Holds `FIRST_RUN_LINK`: put the article's address there and the first-run line becomes a link
 - `programs/Sections.tsx` — The six sections of the Programs page. This page does not use the word "your"
 - `programs/LineItems.tsx` — Items under one line with a dot above each (What you get, How it works). On phones the line runs down the left
+- `summit/Sections.tsx` — The sections of the Summit page, no movement. Settings: `docs/summit-page.md`
+- `home/SummitLine.tsx` — The one line above the home page hero that links to the Summit page
 - `home/Join.tsx` — "Get on the list.": text, founder links and the form. Section id `join`, with an empty `#founder-forge` anchor kept for old links
 - `SiteAnalytics.tsx` — Client component wrapping Vercel `<Analytics />` with the privacy guard (see External Services)
 - `blog/MdxComponents.tsx` — Component map for `MDXRemote` (Journal, currently down)
@@ -238,6 +243,8 @@ Same vars as `.env.local`. Set under Vercel project → Settings → Environment
 
 **Important:** Vercel marks both vars as "Sensitive" — values are write-only. Don't open and re-save without re-entering the value, or you'll overwrite it with empty. After adding/updating env vars, you must redeploy (Deployments tab → topmost → ⋯ → Redeploy with "Use existing Build Cache" unchecked) for changes to apply.
 
+The Summit page has its own settings (`SUMMIT_...`): see `docs/summit-page.md`.
+
 ## Deployment Flow
 ```powershell
 cd C:\Users\Kevin\OneDrive\Desktop\fndryx-website
@@ -269,12 +276,15 @@ Added Nov 2026 (PR 2 of the website plan). Both workflows live in `.github/workf
 4. `npm test`: protected page tests with a made-up stand-in page (`tests/protected-page/`, see `docs/protected-page.md`)
 5. `npm run test:store`: protected page test against a test-only private Blob store (GitHub secret `PROTECTED_PAGE_TEST_BLOB_TOKEN`; skipped for pull requests from forks)
 
+6. `npm run test:summit`: the Summit page in four settings states, with made-up values
+
 If any step fails, the pull request shows a red X. Read the failing step's log for the file and line.
 
 ### Claim check (`scripts/claim-check.mjs`)
 - Scans the homepage, join form, API route and emails, shared Nav/Footer/Button/Logo, metadata and icons. Skips the Journal (`src/components/blog`, `src/app/blog`, `src/content`), Privacy Policy and unsubscribe files.
 - Fails on banned words and phrases (free, Forged, Tempering, Hot Iron, quadrant, BR, IR, deterministic, two scores, visible to capital, capital access, twenty-six, validated, proven, predicts, guarantee, marketplace, capital routing, placement) and on never-publish patterns (dollar amounts, 149, Raise Right, roadshow, TAM/SAM/SOM, valuation).
 - Allowed exact sentences (the "What FNDRYx doesn't do" lines, "not a placement service", and the founder revenue bands on the form) are listed in `ALLOWED` at the top of the script. Add to it only for wording Kevin approved.
+- `ALLOWED_IN` holds sentences allowed in some files only: the $50 seat price, on the Summit page and its home page line.
 - **Never-name list is private.** The repo is public, so the names are not in the code. CI reads them from the GitHub Actions secret `CLAIM_CHECK_PRIVATE_TERMS` (one term per line) and reports matches as "private term #N", never by name. If the secret is missing, CI still passes and the log says the list wasn't checked.
 - Run locally: `npm run claim-check`. To include the private list locally, set the same variable in your shell first.
 

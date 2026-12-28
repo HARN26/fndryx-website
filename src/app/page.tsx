@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import MotionRoot, { type Sequence } from "@/components/MotionRoot";
+import SummitLine from "@/components/home/SummitLine";
 import Hero from "@/components/home/Hero";
 import Problem from "@/components/home/Problem";
 import HowItWorks from "@/components/home/HowItWorks";
@@ -41,6 +42,7 @@ export default function Home() {
     >
       <Nav />
       <main id="main-content" tabIndex={-1} className="outline-none">
+        <SummitLine />
         <Hero />
         <Problem />
         <HowItWorks />
