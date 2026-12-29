@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { GENERIC_ERROR, validateJoin, type Role } from "@/lib/join-form";
+import {
+  GENERIC_ERROR,
+  NEW_FOUNDER_QUESTIONS,
+  cleanSrcTag,
+  validateJoin,
+  type Role,
+} from "@/lib/join-form";
 
 type SubmitBody = {
   role: Role;
@@ -12,11 +18,20 @@ type SubmitBody = {
   operatorType?: string;
   planning?: string;
   founderCount?: string;
+  age18?: string;
+  usBased?: string;
+  nearestCity?: string;
+  companyStage?: string;
+  heardFrom?: string;
 };
 
 const FROM = "FNDRYx <forge@fndryx.io>";
 // Replies go to Kevin until forge@fndryx.io is confirmed to reach someone.
 const REPLY_TO = "kevin@fndryx.io";
+
+// Shown on previews only.
+const NO_TEST_FORM =
+  "This is a preview and its test form is not connected (FORMSPREE_TEST_ENDPOINT is empty). Nothing was sent.";
 
 const escapeHtml = (s: string) =>
   s
@@ -111,12 +126,21 @@ ${SIGN_OFF_TEXT}`;
 }
 
 export async function POST(request: Request) {
-  const formspreeEndpoint = process.env.FORMSPREE_ENDPOINT;
+  // Only the live site saves to the live form. Every other copy of the site
+  // uses the test form, and sends nothing at all if that is not set.
+  const live = process.env.VERCEL_ENV === "production";
+  const formspreeEndpoint = live
+    ? process.env.FORMSPREE_ENDPOINT
+    : process.env.FORMSPREE_TEST_ENDPOINT;
+  if (!live && !formspreeEndpoint) {
+    console.error("founder-forge: FORMSPREE_TEST_ENDPOINT is not set");
+    return NextResponse.json({ error: NO_TEST_FORM }, { status: 503 });
+  }
   const resendApiKey = process.env.RESEND_API_KEY;
 
   if (!formspreeEndpoint || !resendApiKey) {
     console.error(
-      "Missing required env vars: FORMSPREE_ENDPOINT and/or RESEND_API_KEY"
+      "Missing required env vars: the Formspree endpoint and/or RESEND_API_KEY"
     );
     return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 });
   }
@@ -142,6 +166,12 @@ export async function POST(request: Request) {
     operatorType: str(raw?.operatorType),
     planning: str(raw?.planning),
     founderCount: str(raw?.founderCount),
+    // Founders only, once the new questions show.
+    age18: str(raw?.age18),
+    usBased: str(raw?.usBased),
+    nearestCity: str(raw?.nearestCity),
+    companyStage: str(raw?.companyStage),
+    heardFrom: str(raw?.heardFrom),
   };
 
   const check = validateJoin(fields);
@@ -163,6 +193,11 @@ export async function POST(request: Request) {
     operatorType,
     planning,
     founderCount,
+    age18,
+    usBased,
+    nearestCity,
+    companyStage,
+    heardFrom,
   } = fields as SubmitBody & { source: string };
 
   try {
@@ -173,7 +208,20 @@ export async function POST(request: Request) {
       company,
       source,
     };
-    if (role === "founder" && stage) formspreePayload.stage = stage;
+    if (role === "founder" && NEW_FOUNDER_QUESTIONS) {
+      // All five were checked above, so none is empty here.
+      Object.assign(formspreePayload, {
+        age18,
+        usBased,
+        nearestCity,
+        companyStage,
+        heardFrom,
+      });
+      const srcTag = cleanSrcTag(raw?.srcTag);
+      if (srcTag) formspreePayload.srcTag = srcTag;
+    } else if (role === "founder" && stage) {
+      formspreePayload.stage = stage;
+    }
     if (source === "programs") {
       // Organization type, "What are you planning?" and "About how many
       // founders?" from the Programs page form.
