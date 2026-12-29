@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { founderFormBuild } from "./src/lib/founder-form-settings";
 
 const nextConfig: NextConfig = {
   async redirects() {
@@ -19,4 +21,23 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// The founder form's wording settings are read once per build and built into
+// both the form and its API route (src/lib/founder-form-settings.ts).
+export default function config(phase: string): NextConfig {
+  const founderForm = founderFormBuild(process.env);
+
+  // One line in the live site's build log, printed once (Next.js loads this
+  // file more than once): which wordings are not set yet, by short name only.
+  if (
+    phase === PHASE_PRODUCTION_BUILD &&
+    process.env.VERCEL_ENV === "production" &&
+    !process.env.FNDRYX_PLACEHOLDERS_LOGGED
+  ) {
+    process.env.FNDRYX_PLACEHOLDERS_LOGGED = "1";
+    console.log(
+      `placeholders hidden: ${founderForm.hidden.join(", ") || "none"}`,
+    );
+  }
+
+  return { ...nextConfig, env: founderForm.values };
+}
