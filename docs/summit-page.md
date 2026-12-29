@@ -30,7 +30,7 @@ A value that contains a square bracket counts as empty, so a note or placeholder
 
 These are files, not settings. Each link shows only when its file is in the repository, under exactly this name:
 
-- `public/summit/decision-sheet.pdf`: "Your decision sheet (PDF)"
+- `public/summit/challenge-sheet.pdf`: "Your challenge sheet (PDF)"
 - `public/summit/worked-example.pdf`: "See a worked example (PDF). It is fictional."
 
 Adding or replacing one is a small pull request.

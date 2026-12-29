@@ -85,7 +85,7 @@ async function buildAndStart(work, name, { env, pdfs }) {
   rmSync(join(dir, "public", "summit"), { recursive: true, force: true });
   if (pdfs) {
     mkdirSync(join(dir, "public", "summit"));
-    for (const f of ["decision-sheet.pdf", "worked-example.pdf"])
+    for (const f of ["challenge-sheet.pdf", "worked-example.pdf"])
       writeFileSync(join(dir, "public", "summit", f), "%PDF-1.4 made up");
   }
   // Hard links are instant; copy if the temporary folder is on another disk.
@@ -219,10 +219,10 @@ describe("the built site", () => {
       "Thank you to Example Sponsor Co, the sponsor of the Founders Summit in Cincinnati.",
       FULL.SUMMIT_LOCAL_PARTNERS,
       "Yes, a made-up answer.",
-      "Your decision sheet (PDF)",
+      "Your challenge sheet (PDF)",
       "See a worked example (PDF). It is fictional.",
       "Not coming to Cincinnati?",
-      "Know where you stand. Know what to work on next. The FNDRYx assessment is open to every founder, with or without a seat.",
+      "Cincinnati is the first Founders Summit. The next one goes where founders sign up. Know where you stand. Know what to work on next. The FNDRYx assessment is open to every founder, with or without a seat.",
     ])
       assert.ok(got.includes(line), line);
     assert.ok(!got.includes("Happy hour and Founder Mic"));
@@ -232,7 +232,7 @@ describe("the built site", () => {
     assert.equal(questions.length, 5);
     assert.equal(questions[2], "Is this a made-up question?");
     assert.equal(await page.getByRole("link", { name: "Sign up" }).getAttribute("href"), "/founders?src=summitpage");
-    for (const f of ["decision-sheet", "worked-example"])
+    for (const f of ["challenge-sheet", "worked-example"])
       assert.equal((await fetch(`${sites.full.base}/summit/${f}.pdf`)).status, 200);
   });
 

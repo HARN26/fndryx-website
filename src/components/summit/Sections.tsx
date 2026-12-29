@@ -43,7 +43,7 @@ export function Top(seat: Seat) {
           Founders Summit - Cincinnati · Wednesday, February 24, 2027
         </p>
         <h1 className="mb-6 max-w-[820px] font-display text-[clamp(2.125rem,9vw,3.25rem)] font-bold leading-[1.05] tracking-[-0.02em] text-steel-100">
-          Bring one hard decision. Leave with your next move and a{" "}
+          Bring your biggest challenge. Leave with your next move and a{" "}
           <span className="whitespace-nowrap">90-day</span> plan.
         </h1>
         <p className="mb-7 max-w-[660px] text-lg">
@@ -92,9 +92,9 @@ export function About() {
         <h2 className={h2}>About the afternoon</h2>
         <div className="mt-5 flex max-w-[660px] flex-col gap-3.5">
           <p>
-            Bring one decision you keep putting off. Work on it at a table of
-            four or five founders. Leave with a first move due in seven days and
-            a one-page plan for the next 90 days.
+            Bring your biggest challenge right now, and what is in your way.
+            Work on it at a table of four or five founders. Leave with a first
+            move due in seven days and a one-page plan for the next 90 days.
           </p>
           <p>
             This is an afternoon of work. There are no pitches and no investors
@@ -107,11 +107,11 @@ export function About() {
 }
 
 const GET = [
-  "Two turns on your decision with your table’s full attention: about 15 minutes, then about 12",
+  "Two turns on your challenge with your table’s full attention: about 15 minutes, then about 12",
   "A table of four or five founders. Table leads are experienced founders, named on this page as they confirm",
   "Your own FNDRYx report before the day, if you buy your seat by February 7 and take the assessment by February 19. It is a report, not a rating",
   "A one-page 90-day plan, written in the room",
-  "A founder fireside: one founder on one hard decision they made",
+  "A founder fireside: one founder on their biggest challenge and the move they made",
   "A happy hour with the wider community, hosted by Midwest House, with the Founder Mic",
   "Check-ins on FNDRYx to keep your 90 days moving",
 ];
@@ -134,8 +134,8 @@ export function WhatYouGet() {
 const SCHEDULE = [
   ["12:30", "Doors, coffee and your table"],
   ["1:00", "Welcome"],
-  ["1:15", "Founder fireside: one founder on one hard decision they made"],
-  ["1:30", "Round 1: “My hard decision”. About 15 minutes a founder"],
+  ["1:15", "Founder fireside: one founder on their biggest challenge and the move they made"],
+  ["1:30", "Round 1: “My biggest challenge”. About 15 minutes a founder"],
   ["2:45", "Break"],
   ["3:00", "Write your one-page plan"],
   ["3:15", "Round 2: “My next 90 days”. Same table, about 12 minutes a founder"],
@@ -217,12 +217,12 @@ const STEPS: [string, ReactNode][] = [
     "Confirm your seat by Thursday, February 18.",
     " We will ask you by e-mail.",
   ],
-  ["Bring one hard decision", " you are facing now."],
+  ["Bring your biggest challenge", " right now, and what is in your way."],
 ];
 
 // A link shows only when its file is in public/summit/ at build time.
 const DOWNLOADS = [
-  { file: "decision-sheet.pdf", label: "Your decision sheet (PDF)" },
+  { file: "challenge-sheet.pdf", label: "Your challenge sheet (PDF)" },
   {
     file: "worked-example.pdf",
     label: "See a worked example (PDF). It is fictional.",
@@ -338,7 +338,7 @@ export function Closing(seat: Seat) {
   return (
     <section className="bg-steel-950">
       <div className={section}>
-        <h2 className={`${h2} mb-6`}>One hard decision. One afternoon.</h2>
+        <h2 className={`${h2} mb-6`}>Your biggest challenge. One afternoon.</h2>
         <ReserveNow {...seat} />
       </div>
     </section>
@@ -351,8 +351,9 @@ export function FounderBlock() {
       <div className={section}>
         <h2 className={h2}>Not coming to Cincinnati?</h2>
         <p className="mb-5 mt-5 max-w-[660px]">
-          Know where you stand. Know what to work on next. The FNDRYx assessment
-          is open to every founder, with or without a seat.
+          Cincinnati is the first Founders Summit. The next one goes where
+          founders sign up. Know where you stand. Know what to work on next. The
+          FNDRYx assessment is open to every founder, with or without a seat.
         </p>
         <Link href="/founders?src=summitpage" className="lnk">
           Sign up

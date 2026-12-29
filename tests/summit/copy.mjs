@@ -2,7 +2,7 @@
 // only the ticket link set. Header and footer are not part of it.
 export const COPY = [
   "Founders Summit - Cincinnati · Wednesday, February 24, 2027",
-  "Bring one hard decision. Leave with your next move and a 90-day plan.",
+  "Bring your biggest challenge. Leave with your next move and a 90-day plan.",
   "An afternoon of work for early-stage founders, at a table of four or five. In collaboration with Midwest House.",
   "Reserve now",
   "$50. Seats are limited.",
@@ -13,21 +13,21 @@ export const COPY = [
   "Seat",
   "$50",
   "About the afternoon",
-  "Bring one decision you keep putting off. Work on it at a table of four or five founders. Leave with a first move due in seven days and a one-page plan for the next 90 days.",
+  "Bring your biggest challenge right now, and what is in your way. Work on it at a table of four or five founders. Leave with a first move due in seven days and a one-page plan for the next 90 days.",
   "This is an afternoon of work. There are no pitches and no investors in the working session.",
   "What you get",
-  "Two turns on your decision with your table’s full attention: about 15 minutes, then about 12",
+  "Two turns on your challenge with your table’s full attention: about 15 minutes, then about 12",
   "A table of four or five founders. Table leads are experienced founders, named on this page as they confirm",
   "Your own FNDRYx report before the day, if you buy your seat by February 7 and take the assessment by February 19. It is a report, not a rating",
   "A one-page 90-day plan, written in the room",
-  "A founder fireside: one founder on one hard decision they made",
+  "A founder fireside: one founder on their biggest challenge and the move they made",
   "A happy hour with the wider community, hosted by Midwest House, with the Founder Mic",
   "Check-ins on FNDRYx to keep your 90 days moving",
   "How the afternoon runs",
   "12:30", "Doors, coffee and your table",
   "1:00", "Welcome",
-  "1:15", "Founder fireside: one founder on one hard decision they made",
-  "1:30", "Round 1: “My hard decision”. About 15 minutes a founder",
+  "1:15", "Founder fireside: one founder on their biggest challenge and the move they made",
+  "1:30", "Round 1: “My biggest challenge”. About 15 minutes a founder",
   "2:45", "Break",
   "3:00", "Write your one-page plan",
   "3:15", "Round 2: “My next 90 days”. Same table, about 12 minutes a founder",
@@ -37,7 +37,7 @@ export const COPY = [
   "Buy your seat by Sunday, February 7 to get your FNDRYx report before the day.",
   "Take the FNDRYx assessment by Friday, February 19. Your invitation comes by e-mail from founders@notify.fndryx.io. It takes about 10 minutes.",
   "Confirm your seat by Thursday, February 18. We will ask you by e-mail.",
-  "Bring one hard decision you are facing now.",
+  "Bring your biggest challenge right now, and what is in your way.",
   "Questions",
   "Is this a pitch event?",
   "No. Founders only in the working session, with no investors and no pitches.",
@@ -49,12 +49,12 @@ export const COPY = [
   "Refund and transfer terms are on the ticket page.",
   "Sponsor and partners",
   "In collaboration with Midwest House.",
-  "One hard decision. One afternoon.",
+  "Your biggest challenge. One afternoon.",
   "Reserve now",
   "$50. Seats are limited.",
 ];
 export const TITLE = "Founders Summit - Cincinnati, February 24, 2027 | FNDRYx";
 export const DESCRIPTION =
-  "An afternoon of work for early-stage founders in Cincinnati on February 24, 2027. Bring one hard decision. Leave with your next move and a 90-day plan.";
+  "An afternoon of work for early-stage founders in Cincinnati on February 24, 2027. Bring your biggest challenge. Leave with your next move and a 90-day plan.";
 export const HOME_LINE =
-  "The Founders Summit in Cincinnati, February 24: bring one hard decision, leave with your next move and a 90-day plan. See the afternoon";
+  "The Founders Summit in Cincinnati, February 24: bring your biggest challenge, leave with your next move and a 90-day plan. See the afternoon";

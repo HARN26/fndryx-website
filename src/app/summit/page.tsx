@@ -26,7 +26,7 @@ export function generateMetadata(): Metadata {
   return {
     title: { absolute: "Founders Summit - Cincinnati, February 24, 2027 | FNDRYx" },
     description:
-      "An afternoon of work for early-stage founders in Cincinnati on February 24, 2027. Bring one hard decision. Leave with your next move and a 90-day plan.",
+      "An afternoon of work for early-stage founders in Cincinnati on February 24, 2027. Bring your biggest challenge. Leave with your next move and a 90-day plan.",
     alternates: { canonical: "/summit" },
     openGraph: { ...baseOpenGraph, url: "/summit" },
   };
