@@ -98,6 +98,8 @@ export default function config(phase: string): NextConfig {
     ...(env.FNDRYX_TEST_DIST_DIR ? { distDir: env.FNDRYX_TEST_DIST_DIR } : {}),
     env: {
       ...founderForm.values,
+      // On or off for the whole new founder sign-up (read by the home page).
+      FNDRYX_NEW_FOUNDER_SIGN_UP: on ? "on" : "off",
       FNDRYX_FOUNDER_CONFIRMATION: confirmationMode,
       // Read only by the e-mail route, never by the page.
       FNDRYX_FOUNDER_EMAIL_WORDING:

@@ -108,6 +108,7 @@ const CASES = [
       assert.ok(home.includes("Join the founder list"));
       assert.ok(!home.includes("See how it works for founders"));
       assert.ok(home.includes("FNDRYx opens through partner programs and events."));
+      assert.ok(home.includes("Founders hear from us when a partner program or event opens."));
       // Today's form: Founder is a choice, and the first one.
       const roles = [...home.matchAll(/<option value="(founder|operator|capital_provider)"/g)].map((m) => m[1]);
       assert.deepEqual(roles, ["founder", "operator", "capital_provider"]);
@@ -130,6 +131,7 @@ const CASES = [
 
       const home = pages["/"].html;
       assert.ok(home.includes("See how it works for founders"));
+      assert.ok(!home.includes("Founders hear from us"));
       assert.ok(linksToFounderPage(home));
       // The home form is for programs and investors only.
       const roles = [...home.matchAll(/<option value="(founder|operator|capital_provider)"/g)].map((m) => m[1]);
