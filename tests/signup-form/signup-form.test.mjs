@@ -212,7 +212,9 @@ describe("the built site", () => {
   test("live, a wording still to come: today's founder form, saved exactly as today", async () => {
     const lines = built.liveMissing.log.split("\n").filter((l) => l.includes("placeholders hidden"));
     // The founder confirmation e-mail's wording is not set here either.
-    assert.deepEqual(lines, ["placeholders hidden: us-tickbox, confirmation-email"]);
+    assert.deepEqual(lines, [
+      "placeholders hidden: us-tickbox, confirmation-email | new founder sign-up: OFF, missing FOUNDER_US_WORDING, FOUNDER_CONFIRMATION_EMAIL_WORDING",
+    ]);
     assert.doesNotMatch(browserText(built.liveMissing.dir), /wording to come|Made-up age line/i);
 
     const { page, form, close } = await openForm("liveMissing", { path: "/?src=linkedin-kevin" });
@@ -259,7 +261,7 @@ describe("the built site", () => {
   }
 
   test("live, all wording set: the build log says none", () => {
-    assert.match(built.liveFinal.log, /^placeholders hidden: none$/m);
+    assert.match(built.liveFinal.log, /^placeholders hidden: none \| new founder sign-up: ON$/m);
   });
 
   test("a box left unticked, or a question skipped, is not sent", async () => {

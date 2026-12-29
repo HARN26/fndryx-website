@@ -11,6 +11,7 @@ Set these in Vercel: project `fndryx-website-brpv` → Settings → Environment 
 | `FOUNDER_AGE_WORDING` | The line beside the first tick box, exactly as it should read. | See "Wording to come" below. |
 | `FOUNDER_US_WORDING` | The line beside the second tick box, exactly as it should read. | See "Wording to come" below. |
 | `FOUNDER_PRIVACY_WORDING` | The privacy line under the button, exactly as it should read. The words "Privacy Policy" in it become the link. If it does not contain them, the link is added after it. | See "Wording to come" below. |
+| `FOUNDER_CONFIRMATION_EMAIL_WORDING` | The wording of the founder confirmation e-mail, exactly as it should read. | See "Wording to come" below. |
 | `FORMSPREE_TEST_ENDPOINT` | The test form's address. Set it for Preview only. Every copy of the site except the live one saves entries there, and never to the live form. | The form on a preview refuses to send, and says so. Nothing is saved and no e-mail goes out. |
 | `FORMSPREE_ENDPOINT` | The live form's address. Only the live site reads it, as before. | The live form shows "Something went wrong. Please try again." |
 
@@ -18,10 +19,15 @@ Set these in Vercel: project `fndryx-website-brpv` → Settings → Environment 
 
 A wording counts as empty if it is blank, or contains a square bracket, "placeholder" or "wording to come".
 
-- **Live site:** while any one of the three is empty, all the new founder questions stay hidden. Founders see and send exactly the form they had before.
-- **Previews:** the new questions always show. An empty wording reads "Wording to come".
+The new founder sign-up is the new questions and the new confirmation, on the page and by e-mail. They switch together.
 
-Each live build prints one line in Vercel's build log with the short names of the wordings still empty: `age-tickbox`, `us-tickbox`, `privacy-line`. For example `placeholders hidden: us-tickbox`, or `placeholders hidden: none` once all three are set.
+- **Live site:** while any one of the four wordings is empty, the new sign-up stays off. Founders see, send and receive exactly what they had before: today's form and today's confirmation.
+- **Previews:** the new sign-up always shows. An empty form wording reads "Wording to come". An empty e-mail wording is marked as a placeholder on the confirmation, and the e-mail opens with a placeholder line.
+
+Each live build prints one line in Vercel's build log. It gives the short names of the wordings still empty (`age-tickbox`, `us-tickbox`, `privacy-line`, `confirmation-email`), then says whether the new sign-up is on and which settings are missing. For example:
+
+- `placeholders hidden: us-tickbox | new founder sign-up: OFF, missing FOUNDER_US_WORDING`
+- `placeholders hidden: none | new founder sign-up: ON`, once all four are set
 
 ## What a founder's entry saves
 

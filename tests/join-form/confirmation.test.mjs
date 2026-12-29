@@ -1,16 +1,19 @@
-// The home page form's confirmation, per role, on three builds of the site,
-// in a real browser, with each saved entry and each e-mail captured:
+// The new founder sign-up (the form's new questions and the new
+// confirmation, page and e-mail) on five builds of the site, in a real
+// browser, with each saved entry and each e-mail captured:
 //
-//   1. Preview, e-mail wording not set: the new founder confirmation, marked
-//      as a placeholder on the page and in the e-mail. Entries go to the test
+//   1. Preview, nothing set: the new sign-up, with the confirmation marked as
+//      a placeholder on the page and in the e-mail. Entries go to the test
 //      form only.
-//   2. Live site, e-mail wording not set: the founder page and e-mail are
-//      exactly today's, and the build log says the confirmation is hidden.
-//   3. Live site, e-mail wording set: the new founder page, subject and
-//      wording, and the build log no longer names the confirmation.
+//   2. Live site, nothing set: today's form, page and e-mail, exactly.
+//   3. Live site, the three form wordings set, the e-mail wording not: still
+//      today's form, page and e-mail, exactly.
+//   4. Live site, the e-mail wording set, the form wordings not: still
+//      today's form, page and e-mail, exactly.
+//   5. Live site, all four set: the new form, page, subject and wording.
 //
-// In every build, program and investor entries show and get their
-// confirmation as before.
+// Each live build's log line is checked word for word. In every build,
+// program and investor entries show and get their confirmation as before.
 //
 // The live form, the test form and Resend are stood in for by a local server,
 // so nothing is saved and no e-mail leaves this machine. Every entry and every
@@ -43,13 +46,34 @@ const OTHER_HEADING = "Thanks for reaching out.";
 const OTHER_MESSAGE = "We’ll reply personally within two business days.";
 const OTHER_SUBJECT = "Your FNDRYx inquiry";
 
+const FORM_FINAL = {
+  FOUNDER_AGE_WORDING: "Made-up age line.",
+  FOUNDER_US_WORDING: "Made-up place line.",
+  FOUNDER_PRIVACY_WORDING: "Made-up privacy line, see the Privacy Policy for more.",
+};
+const NOTHING_SET = {
+  FOUNDER_AGE_WORDING: "",
+  FOUNDER_US_WORDING: "",
+  FOUNDER_PRIVACY_WORDING: "",
+  FOUNDER_CONFIRMATION_EMAIL_WORDING: "",
+};
+const MADE_UP = [...Object.values(FORM_FINAL), MADE_UP_WORDING];
+
+const todaysEmail = (sent) => {
+  assert.equal(sent.subject, TODAY_EMAIL.subject);
+  assert.equal(sent.html, TODAY_EMAIL.html);
+  assert.equal(sent.text, TODAY_EMAIL.text);
+};
+const TODAY = { newForm: false, founder: { heading: TODAY_HEADING, paragraphs: [TODAY_MESSAGE] }, founderEmail: todaysEmail };
+
 const CASES = [
   {
-    name: "preview, e-mail wording not set",
+    name: "preview, nothing set: the new sign-up, confirmation marked as a placeholder",
     distDir: ".next-test-preview",
-    env: { VERCEL_ENV: "preview", FOUNDER_CONFIRMATION_EMAIL_WORDING: "" },
+    env: { ...NOTHING_SET, VERCEL_ENV: "preview" },
     savesTo: "test",
     logLine: null,
+    newForm: true,
     founder: { heading: NEW_HEADING, paragraphs: [NEW_MESSAGE, PREVIEW_NOTE] },
     founderEmail: (sent) => {
       assert.equal(sent.subject, NEW_SUBJECT);
@@ -59,26 +83,39 @@ const CASES = [
     },
   },
   {
-    name: "live site, e-mail wording not set: today's page and today's e-mail, exactly",
-    distDir: ".next-test-live-hidden",
-    env: { VERCEL_ENV: "production", FOUNDER_CONFIRMATION_EMAIL_WORDING: "" },
+    name: "live site, nothing set: today's form, page and e-mail, exactly",
+    distDir: ".next-test-live-none",
+    env: { ...NOTHING_SET, VERCEL_ENV: "production" },
     savesTo: "live",
-    logLine: /^placeholders hidden: (.+, )?confirmation-email$/,
-    founder: { heading: TODAY_HEADING, paragraphs: [TODAY_MESSAGE] },
-    founderEmail: (sent) => {
-      assert.equal(sent.subject, TODAY_EMAIL.subject);
-      assert.equal(sent.html, TODAY_EMAIL.html);
-      assert.equal(sent.text, TODAY_EMAIL.text);
-    },
+    logLine:
+      "placeholders hidden: age-tickbox, us-tickbox, privacy-line, confirmation-email | new founder sign-up: OFF, missing FOUNDER_AGE_WORDING, FOUNDER_US_WORDING, FOUNDER_PRIVACY_WORDING, FOUNDER_CONFIRMATION_EMAIL_WORDING",
+    ...TODAY,
   },
   {
-    name: "live site, e-mail wording set: the new page and the new e-mail",
-    distDir: ".next-test-live-final",
-    env: { VERCEL_ENV: "production", FOUNDER_CONFIRMATION_EMAIL_WORDING: MADE_UP_WORDING },
+    name: "live site, form wordings set, e-mail wording not: today's form, page and e-mail, exactly",
+    distDir: ".next-test-live-form-only",
+    env: { ...NOTHING_SET, ...FORM_FINAL, VERCEL_ENV: "production" },
     savesTo: "live",
-    // The founder form's own wordings are not set here, so the line may still
-    // name them, but never the confirmation.
-    logLine: /^placeholders hidden: (?!.*confirmation-email).+$/,
+    logLine:
+      "placeholders hidden: confirmation-email | new founder sign-up: OFF, missing FOUNDER_CONFIRMATION_EMAIL_WORDING",
+    ...TODAY,
+  },
+  {
+    name: "live site, e-mail wording set, form wordings not: today's form, page and e-mail, exactly",
+    distDir: ".next-test-live-email-only",
+    env: { ...NOTHING_SET, FOUNDER_CONFIRMATION_EMAIL_WORDING: MADE_UP_WORDING, VERCEL_ENV: "production" },
+    savesTo: "live",
+    logLine:
+      "placeholders hidden: age-tickbox, us-tickbox, privacy-line | new founder sign-up: OFF, missing FOUNDER_AGE_WORDING, FOUNDER_US_WORDING, FOUNDER_PRIVACY_WORDING",
+    ...TODAY,
+  },
+  {
+    name: "live site, all four set: the new form, page and e-mail",
+    distDir: ".next-test-live-all",
+    env: { ...FORM_FINAL, FOUNDER_CONFIRMATION_EMAIL_WORDING: MADE_UP_WORDING, VERCEL_ENV: "production" },
+    savesTo: "live",
+    logLine: "placeholders hidden: none | new founder sign-up: ON",
+    newForm: true,
     founder: { heading: NEW_HEADING, paragraphs: [NEW_MESSAGE] },
     founderEmail: (sent) => {
       assert.equal(sent.subject, NEW_SUBJECT);
@@ -151,8 +188,9 @@ async function signUp(browser, site, role) {
   await form.locator("#nm").fill("Test Person");
   await form.locator("#em").fill("test.person@example.com");
   await form.locator("#co").fill("Example Test Co");
+  const newForm = (await form.locator("#ag").count()) > 0;
   if (role === "founder") {
-    if ((await form.locator("#ag").count()) > 0) {
+    if (newForm) {
       // The founder form's new questions (shown on previews).
       await form.locator("#ag").check();
       await form.locator("#us").check();
@@ -169,7 +207,7 @@ async function signUp(browser, site, role) {
   const heading = (await panel.locator("h3").textContent()).trim();
   const paragraphs = (await panel.locator("p").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
   await page.close();
-  return { heading, paragraphs };
+  return { heading, paragraphs, newForm };
 }
 
 describe("join form confirmation", () => {
@@ -193,15 +231,13 @@ describe("join form confirmation", () => {
     test(c.name, async () => {
       const log = build(c.distDir, c.env);
       const lines = log.split("\n").filter((l) => l.startsWith("placeholders hidden:"));
-      if (c.logLine) {
-        assert.equal(lines.length, 1, lines.join("\n"));
-        assert.match(lines[0], c.logLine);
-      } else {
-        assert.deepEqual(lines, []);
-      }
+      assert.deepEqual(lines, c.logLine ? [c.logLine] : []);
       if (c.env.VERCEL_ENV === "production") {
-        // Nothing marked as a placeholder can reach a visitor's browser.
-        assert.doesNotMatch(browserFiles(c.distDir), /\[placeholder/i);
+        // Nothing marked as a placeholder can reach a visitor's browser, and
+        // while the new sign-up is off, no new wording either.
+        const files = browserFiles(c.distDir);
+        assert.doesNotMatch(files, /\[placeholder|wording to come/i);
+        if (!c.newForm) for (const w of MADE_UP) assert.ok(!files.includes(w), w);
       }
 
       const standIn = await startStandIn();
@@ -218,6 +254,7 @@ describe("join form confirmation", () => {
       });
       try {
         const founder = await signUp(browser, site, "founder");
+        assert.equal(founder.newForm, c.newForm, "new founder questions shown");
         assert.equal(founder.heading, c.founder.heading);
         assert.deepEqual(founder.paragraphs, c.founder.paragraphs);
         if (c.founder.heading === NEW_HEADING) {
@@ -239,6 +276,11 @@ describe("join form confirmation", () => {
         assert.equal(standIn.got[c.savesTo].length, 3);
         assert.equal(standIn.got[other].length, 0);
         assert.deepEqual(standIn.got[c.savesTo].map((e) => e.role), ["founder", "operator", "capital_provider"]);
+        // Today's form saves the company stage; the new one saves the new
+        // questions instead.
+        const founderEntry = standIn.got[c.savesTo][0];
+        assert.equal("age18" in founderEntry, c.newForm);
+        assert.equal("stage" in founderEntry, !c.newForm);
 
         assert.equal(standIn.got.emails.length, 3);
         for (const sent of standIn.got.emails) assert.deepEqual(sent.to, ["test.person@example.com"]);
