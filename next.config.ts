@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
-import { founderFormBuild } from "./src/lib/founder-form-settings";
-import { founderConfirmationMode } from "./src/lib/founder-confirmation";
+import {
+  WORDING_SETTINGS,
+  founderFormBuild,
+  isWordingSet,
+} from "./src/lib/founder-form-settings";
 import {
   FOUNDER_PLACEHOLDERS,
   placeholderMode,
@@ -26,57 +29,71 @@ const nextConfig: NextConfig = {
   },
 };
 
-// Placeholder wording never reaches the live site. Read once per build and
-// built into the page and the API route, so the two can never disagree:
-//   - the founder form's wording settings (src/lib/founder-form-settings.ts);
-//   - the founder confirmation's e-mail wording (src/lib/founder-confirmation.ts);
-//   - the founder page's two wordings (src/lib/founder-placeholders.ts).
-export default function config(phase: string): NextConfig {
-  const preview =
-    process.env.VERCEL_ENV === "preview" ||
-    process.env.VERCEL_ENV === "development";
-  const founderForm = founderFormBuild(process.env);
-  const confirmationWording = (
-    process.env.FOUNDER_CONFIRMATION_EMAIL_WORDING ?? ""
-  ).trim();
-  const confirmationMode = founderConfirmationMode({
-    preview,
-    wording: confirmationWording,
-  });
+// The new founder sign-up: the form's new questions
+// (src/lib/founder-form-settings.ts) and the new confirmation on the page and
+// by e-mail (src/lib/founder-confirmation.ts). Decided once per build and
+// built into both the page and the API route, so the two can never disagree.
+//
+// They switch together. Outside a preview, all four wordings must be final
+// for any of it to show; if one is missing, founders get today's form and
+// today's confirmation, unchanged. Previews always show the new sign-up, with
+// a marked stand-in for any wording that is not set.
+const SIGN_UP_SETTINGS = [
+  ...WORDING_SETTINGS.map((w) => ({ name: w.name, setting: w.setting })),
+  { name: "confirmation-email", setting: "FOUNDER_CONFIRMATION_EMAIL_WORDING" },
+];
 
+export default function config(phase: string): NextConfig {
+  const env = process.env;
+  const preview = env.VERCEL_ENV === "preview" || env.VERCEL_ENV === "development";
+  const missing = SIGN_UP_SETTINGS.filter((w) => !isWordingSet(env[w.setting]));
+  const on = preview || missing.length === 0;
+
+  // Off: the form is built as if none of its wordings were set (today's form),
+  // and the confirmation stays today's.
+  const founderForm = founderFormBuild(
+    on ? env : { VERCEL_ENV: env.VERCEL_ENV },
+  );
+  const confirmationWording = (env.FOUNDER_CONFIRMATION_EMAIL_WORDING ?? "").trim();
+  const confirmationMode = !on
+    ? "today"
+    : isWordingSet(confirmationWording)
+      ? "final"
+      : "placeholder";
+
+  // The founder page's two wordings (src/lib/founder-placeholders.ts). Each
+  // switches on its own, apart from the sign-up.
   const founderPage: Record<string, string> = {};
   const founderPageHidden: string[] = [];
   for (const item of Object.values(FOUNDER_PLACEHOLDERS)) {
-    const wording = (process.env[item.setting] ?? "").trim();
+    const wording = (env[item.setting] ?? "").trim();
     const mode = placeholderMode({ preview, wording });
     if (mode === "hidden") founderPageHidden.push(item.name);
     founderPage[`${item.built}_MODE`] = mode;
     founderPage[`${item.built}_WORDING`] = mode === "final" ? wording : "";
   }
-
-  const hidden = [
-    ...founderForm.hidden,
-    ...founderPageHidden,
-    ...(confirmationMode === "today" ? ["confirmation-email"] : []),
-  ];
+  const hidden = [...missing.map((w) => w.name), ...founderPageHidden];
 
   // One line in the live site's build log, printed once (Next.js loads this
-  // file more than once): which wordings are not set yet, by short name only.
+  // file more than once). Short names and setting names only, never wording.
   if (
     phase === PHASE_PRODUCTION_BUILD &&
-    process.env.VERCEL_ENV === "production" &&
-    !process.env.FNDRYX_PLACEHOLDERS_LOGGED
+    env.VERCEL_ENV === "production" &&
+    !env.FNDRYX_PLACEHOLDERS_LOGGED
   ) {
-    process.env.FNDRYX_PLACEHOLDERS_LOGGED = "1";
-    console.log(`placeholders hidden: ${hidden.join(", ") || "none"}`);
+    env.FNDRYX_PLACEHOLDERS_LOGGED = "1";
+    console.log(
+      `placeholders hidden: ${hidden.join(", ") || "none"} | ` +
+        (missing.length === 0
+          ? "new founder sign-up: ON"
+          : `new founder sign-up: OFF, missing ${missing.map((w) => w.setting).join(", ")}`),
+    );
   }
 
   return {
     ...nextConfig,
     // Test runs only: build into a separate folder.
-    ...(process.env.FNDRYX_TEST_DIST_DIR
-      ? { distDir: process.env.FNDRYX_TEST_DIST_DIR }
-      : {}),
+    ...(env.FNDRYX_TEST_DIST_DIR ? { distDir: env.FNDRYX_TEST_DIST_DIR } : {}),
     env: {
       ...founderForm.values,
       FNDRYX_FOUNDER_CONFIRMATION: confirmationMode,

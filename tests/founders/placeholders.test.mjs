@@ -121,10 +121,8 @@ const CASES = [
     name: "live build, wording not set: both hidden, nothing marked as a placeholder",
     distDir: ".next-test-founders-hidden",
     extra: { VERCEL_ENV: "production" },
-    // The form's and the confirmation's wordings are not set here either, so
-    // the one line names theirs too.
-    logLine:
-      "placeholders hidden: age-tickbox, us-tickbox, privacy-line, founders-who-sees, founders-eligibility, confirmation-email",
+    // The sign-up's wordings are not set here either; the line names those too.
+    logNames: true,
     present: ["What does it cost?", "Will this get me funded?"],
     absent: [QUESTION, WHO_SEES_DRAFT, ELIGIBILITY_DRAFT],
     noPlaceholder: true,
@@ -137,10 +135,8 @@ const CASES = [
       FOUNDERS_WHO_SEES_WORDING: MADE_UP_WHO_SEES,
       FOUNDERS_ELIGIBILITY_WORDING: MADE_UP_ELIGIBILITY,
     },
-    // Only the founder page's two are set: the line names the others, never
-    // these two.
-    logLine:
-      "placeholders hidden: age-tickbox, us-tickbox, privacy-line, confirmation-email",
+    // Only the founder page's two are set: the line never names them.
+    logNames: false,
     present: [QUESTION, MADE_UP_WHO_SEES, MADE_UP_ELIGIBILITY],
     absent: [WHO_SEES_DRAFT, ELIGIBILITY_DRAFT],
     noPlaceholder: true,
@@ -149,7 +145,7 @@ const CASES = [
     name: "preview build, wording not set: drafted text, marked as a placeholder",
     distDir: ".next-test-founders-preview",
     extra: { VERCEL_ENV: "preview" },
-    logLine: null,
+    logNames: null,
     present: [
       QUESTION,
       WHO_SEES_DRAFT,
@@ -168,11 +164,21 @@ describe("founder page placeholders", () => {
       rmSync(join(ROOT, c.distDir), { recursive: true, force: true });
       try {
         const log = build(env);
-        if (c.logLine) {
+        if (c.logNames !== null) {
+          // One line for the whole site. Only the founder page's part of it is
+          // checked here: the rest belongs to the sign-up's own tests.
           const lines = log
             .split("\n")
             .filter((l) => l.startsWith("placeholders hidden:"));
-          assert.deepEqual(lines, [c.logLine]);
+          assert.equal(lines.length, 1, lines.join("\n"));
+          const hiddenPart = lines[0].split(" | ")[0];
+          for (const name of ["founders-who-sees", "founders-eligibility"]) {
+            assert.equal(
+              hiddenPart.includes(name),
+              c.logNames,
+              `${name} in: ${lines[0]}`,
+            );
+          }
         } else {
           assert.ok(
             !log.includes("placeholders hidden:"),
