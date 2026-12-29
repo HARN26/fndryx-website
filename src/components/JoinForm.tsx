@@ -6,6 +6,7 @@ import {
   useState,
   useSyncExternalStore,
   type FormEvent,
+  type ReactNode,
 } from "react";
 import Link from "next/link";
 import {
@@ -154,7 +155,6 @@ const PICK_ONE = [
 const PRIVACY_LINK_TEXT = "Privacy Policy";
 
 const ERROR_ID = "join-error";
-const TICK_GROUP_ID = "ticks";
 
 const isTickBox = (field: JoinField | null) =>
   field === "age18" || field === "usBased";
@@ -197,6 +197,36 @@ const HOME_ROLE_OPTIONS = FOUNDER_PAGE_ON
 const HOME_ROLES: ReadonlySet<string> = new Set(
   HOME_ROLE_OPTIONS.map((r) => r.value),
 );
+
+// One question on the form. With an alert, it is outlined and the alert shows
+// right above the question.
+function Question({
+  alert,
+  children,
+}: {
+  alert: string | null;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      data-question=""
+      className={
+        alert ? "mb-4 rounded-lg border-2 border-fire-400 px-3.5 pt-3.5" : ""
+      }
+    >
+      {alert && (
+        <p
+          id={ERROR_ID}
+          role="alert"
+          className="mb-3 text-base font-bold leading-snug text-fire-400"
+        >
+          {alert}
+        </p>
+      )}
+      {children}
+    </div>
+  );
+}
 
 function PrivacyLink() {
   return (
@@ -294,16 +324,26 @@ export default function JoinForm({ source }: { source: Source }) {
     setError(message);
     setErrorField(field);
     if (field) document.getElementById(FIELD_IDS[field])?.focus();
-    // The tick boxes sit well above the button, so bring them and their
+    // A founder question can sit well above the button, so bring it and its
     // message into view, once the message is on the page.
-    if (isTickBox(field)) {
+    if (field && newQuestions) {
       requestAnimationFrame(() =>
         document
-          .getElementById(TICK_GROUP_ID)
+          .getElementById(ERROR_ID)
+          ?.closest("[data-question]")
           ?.scrollIntoView({ block: "center" }),
       );
     }
   };
+
+  // The founder questions show their message at the question. Every other form,
+  // and any message that is not about one question, shows it under the button.
+  const alertAtQuestion = newQuestions && errorField !== null;
+  const alertFor = (field: JoinField) =>
+    alertAtQuestion &&
+    (errorField === field || (isTickBox(errorField) && isTickBox(field)))
+      ? error
+      : null;
 
   const fieldA11y = (field: JoinField) =>
     errorField === field
@@ -423,94 +463,86 @@ export default function JoinForm({ source }: { source: Source }) {
         </div>
       )}
 
-      <label htmlFor="nm" className={labelClass}>
-        Full name
-      </label>
-      <input
-        id="nm"
-        type="text"
-        required
-        autoComplete="name"
-        value={formData.fullName}
-        onChange={(e) => update("fullName", e.target.value)}
-        placeholder="Jane Doe"
-        className="mx-in"
-        {...fieldA11y("fullName")}
-      />
+      <Question alert={alertFor("fullName")}>
+        <label htmlFor="nm" className={labelClass}>
+          Full name
+        </label>
+        <input
+          id="nm"
+          type="text"
+          required
+          autoComplete="name"
+          value={formData.fullName}
+          onChange={(e) => update("fullName", e.target.value)}
+          placeholder="Jane Doe"
+          className="mx-in"
+          {...fieldA11y("fullName")}
+        />
+      </Question>
 
-      <label htmlFor="em" className={labelClass}>
-        {newQuestions ? "E-mail" : "Email"}
-      </label>
-      <input
-        id="em"
-        type="email"
-        required
-        autoComplete="email"
-        value={formData.email}
-        onChange={(e) => update("email", e.target.value)}
-        placeholder={programs ? "jane@university.edu" : "jane@company.com"}
-        className="mx-in"
-        {...fieldA11y("email")}
-      />
+      <Question alert={alertFor("email")}>
+        <label htmlFor="em" className={labelClass}>
+          {newQuestions ? "E-mail" : "Email"}
+        </label>
+        <input
+          id="em"
+          type="email"
+          required
+          autoComplete="email"
+          value={formData.email}
+          onChange={(e) => update("email", e.target.value)}
+          placeholder={programs ? "jane@university.edu" : "jane@company.com"}
+          className="mx-in"
+          {...fieldA11y("email")}
+        />
+      </Question>
 
-      <label htmlFor="co" className={labelClass}>
-        {newQuestions ? "Company" : "Company or organization"}
-      </label>
-      <input
-        id="co"
-        type="text"
-        required
-        autoComplete="organization"
-        value={formData.company}
-        onChange={(e) => update("company", e.target.value)}
-        placeholder={programs ? "Acme Accelerator" : "Acme, Inc."}
-        className="mx-in"
-        {...fieldA11y("company")}
-      />
+      <Question alert={alertFor("company")}>
+        <label htmlFor="co" className={labelClass}>
+          {newQuestions ? "Company" : "Company or organization"}
+        </label>
+        <input
+          id="co"
+          type="text"
+          required
+          autoComplete="organization"
+          value={formData.company}
+          onChange={(e) => update("company", e.target.value)}
+          placeholder={programs ? "Acme Accelerator" : "Acme, Inc."}
+          className="mx-in"
+          {...fieldA11y("company")}
+        />
+      </Question>
 
       {newQuestions && (
         <div>
-          <div
-            id={TICK_GROUP_ID}
-            className={`mb-4 mt-1 flex flex-col gap-3 ${
-              isTickBox(errorField)
-                ? "rounded-lg border-2 border-fire-400 p-3.5"
-                : ""
-            }`}
-          >
-            {error && isTickBox(errorField) && (
-              <p
-                id={ERROR_ID}
-                role="alert"
-                className="text-base font-bold leading-snug text-fire-400"
-              >
-                {error}
-              </p>
-            )}
-            {TICK_BOXES.map(({ field, wording }) => (
-              <label
-                key={field}
-                htmlFor={FIELD_IDS[field]}
-                className="flex items-start gap-3 text-sm leading-normal text-steel-200"
-              >
-                <input
-                  id={FIELD_IDS[field]}
-                  type="checkbox"
-                  required
-                  checked={formData[field] === TICKED}
-                  onChange={(e) =>
-                    update(field, e.target.checked ? TICKED : "")
-                  }
-                  className="mt-0.5 size-[18px] shrink-0 accent-fire-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-steel-100"
-                  {...fieldA11y(field)}
-                />
-                <span>{wording}</span>
-              </label>
-            ))}
-          </div>
+          <Question alert={alertFor("age18")}>
+            <div className="flex flex-col gap-3 pb-4 pt-1">
+              {TICK_BOXES.map(({ field, wording }) => (
+                <label
+                  key={field}
+                  htmlFor={FIELD_IDS[field]}
+                  className="flex items-start gap-3 text-sm leading-normal text-steel-200"
+                >
+                  <input
+                    id={FIELD_IDS[field]}
+                    type="checkbox"
+                    required
+                    checked={formData[field] === TICKED}
+                    onChange={(e) =>
+                      update(field, e.target.checked ? TICKED : "")
+                    }
+                    className="mt-0.5 size-[18px] shrink-0 accent-fire-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-steel-100"
+                    {...fieldA11y(field)}
+                  />
+                  <span>{wording}</span>
+                </label>
+              ))}
+            </div>
+          </Question>
 
           {PICK_ONE.map(({ field, label, choices }) => (
-            <div key={field}>
+            <Question key={field} alert={alertFor(field)}>
               <label htmlFor={FIELD_IDS[field]} className={labelClass}>
                 {label}
               </label>
@@ -529,7 +561,7 @@ export default function JoinForm({ source }: { source: Source }) {
                   </option>
                 ))}
               </select>
-            </div>
+            </Question>
           ))}
         </div>
       )}
@@ -625,7 +657,7 @@ export default function JoinForm({ source }: { source: Source }) {
             ? "Sign up"
             : SUBMIT_LABEL[role]}
       </button>
-      {error && !isTickBox(errorField) && (
+      {error && !alertAtQuestion && (
         <p
           id={ERROR_ID}
           role="alert"
@@ -642,7 +674,8 @@ export default function JoinForm({ source }: { source: Source }) {
           </>
         ) : (
           <>
-            We use this to contact you about FNDRYx. <PrivacyLink />
+            We use this to contact you about FNDRYx.{" "}
+            <PrivacyLink />
           </>
         )}
       </p>
