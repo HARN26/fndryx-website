@@ -33,10 +33,14 @@ export function isWordingSet(value: string | undefined): boolean {
   return true;
 }
 
+// Previews (VERCEL_ENV "preview" or "development") show the placeholder.
+// Everywhere else, including when Vercel does not say which copy of the site
+// this is, an unset wording keeps today's confirmation: the same rule as the
+// founder form (src/lib/founder-form-settings.ts).
 export function founderConfirmationMode(options: {
-  live: boolean;
+  preview: boolean;
   wording: string | undefined;
 }): FounderConfirmationMode {
   if (isWordingSet(options.wording)) return "final";
-  return options.live ? "today" : "placeholder";
+  return options.preview ? "placeholder" : "today";
 }

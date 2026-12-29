@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { founderFormBuild } from "./src/lib/founder-form-settings";
 import { founderConfirmationMode } from "./src/lib/founder-confirmation";
 
 const nextConfig: NextConfig = {
@@ -21,26 +22,35 @@ const nextConfig: NextConfig = {
   },
 };
 
-// Placeholder wording must never reach the live site (see
-// src/lib/founder-confirmation.ts). The founder confirmation's mode is decided
-// here, once per build, and built into both the page and the e-mail route, so
-// the two can never disagree. Vercel builds the live site with
-// VERCEL_ENV=production.
+// The founder form's wording settings (src/lib/founder-form-settings.ts) and
+// the founder confirmation's e-mail wording (src/lib/founder-confirmation.ts)
+// are read once per build and built into both the page and the API route, so
+// the two can never disagree. Placeholder wording never reaches the live site.
 export default function config(phase: string): NextConfig {
-  const live = process.env.VERCEL_ENV === "production";
-  const wording = (process.env.FOUNDER_CONFIRMATION_EMAIL_WORDING ?? "").trim();
-  const mode = founderConfirmationMode({ live, wording });
+  const founderForm = founderFormBuild(process.env);
+  const confirmationWording = (
+    process.env.FOUNDER_CONFIRMATION_EMAIL_WORDING ?? ""
+  ).trim();
+  const confirmationMode = founderConfirmationMode({
+    preview:
+      process.env.VERCEL_ENV === "preview" ||
+      process.env.VERCEL_ENV === "development",
+    wording: confirmationWording,
+  });
+  const hidden = [
+    ...founderForm.hidden,
+    ...(confirmationMode === "today" ? ["confirmation-email"] : []),
+  ];
 
-  // One line for the launch check, printed once per build (Next.js loads this
-  // file more than once). Short names only, never the wording.
+  // One line in the live site's build log, printed once (Next.js loads this
+  // file more than once): which wordings are not set yet, by short name only.
   if (
     phase === PHASE_PRODUCTION_BUILD &&
-    live &&
+    process.env.VERCEL_ENV === "production" &&
     !process.env.FNDRYX_PLACEHOLDERS_LOGGED
   ) {
     process.env.FNDRYX_PLACEHOLDERS_LOGGED = "1";
-    const hidden = mode === "today" ? ["confirmation-email"] : [];
-    console.log(`placeholders hidden: ${hidden.length ? hidden.join(", ") : "none"}`);
+    console.log(`placeholders hidden: ${hidden.join(", ") || "none"}`);
   }
 
   return {
@@ -50,9 +60,11 @@ export default function config(phase: string): NextConfig {
       ? { distDir: process.env.FNDRYX_TEST_DIST_DIR }
       : {}),
     env: {
-      FNDRYX_FOUNDER_CONFIRMATION: mode,
+      ...founderForm.values,
+      FNDRYX_FOUNDER_CONFIRMATION: confirmationMode,
       // Read only by the e-mail route, never by the page.
-      FNDRYX_FOUNDER_EMAIL_WORDING: mode === "final" ? wording : "",
+      FNDRYX_FOUNDER_EMAIL_WORDING:
+        confirmationMode === "final" ? confirmationWording : "",
     },
   };
 }
