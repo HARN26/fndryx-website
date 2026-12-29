@@ -1,6 +1,8 @@
-// The home page form's confirmation, per role, in a real browser. The form's
-// call to /api/founder-forge is answered in the browser, so nothing is saved
-// and no e-mail is sent. Every entry here is made up.
+// The home page form's confirmation, per role, in a real browser, on the
+// ordinary build (`npm run build`: not the live site, e-mail wording not set),
+// which is what a preview shows. The form's call to /api/founder-forge is
+// answered in the browser, so nothing is saved and no e-mail is sent. Every
+// entry here is made up. The live site is tested in live-build.test.mjs.
 
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
@@ -10,6 +12,8 @@ import { startSite } from "../protected-page/helpers.mjs";
 const FOUNDER_HEADING = "You’re signed up.";
 const FOUNDER_MESSAGE =
   "Your invitation, with a personal code, arrives by e-mail within a day. It comes from founders@notify.fndryx.io, so check your spam folder if you do not see it. The assessment takes about 10 minutes.";
+const PREVIEW_NOTE =
+  "[Placeholder: preview only. The live site keeps today’s confirmation until the e-mail wording is final.]";
 const OTHER_HEADING = "Thanks for reaching out.";
 const OTHER_MESSAGE = "We’ll reply personally within two business days.";
 
@@ -53,17 +57,20 @@ describe("join form confirmation", () => {
       const panel = page.locator('[aria-live="polite"]').filter({ hasText: entry.heading });
       await panel.waitFor();
       assert.equal((await panel.locator("h3").textContent())?.trim(), entry.heading);
-      assert.equal((await panel.locator("p").textContent())?.trim(), entry.message);
+      const paragraphs = (await panel.locator("p").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
+      assert.equal(paragraphs[0], entry.message);
+      // On a preview, the new founder confirmation is marked as a placeholder.
+      assert.deepEqual(paragraphs.slice(1), entry.role === "founder" ? [PREVIEW_NOTE] : []);
       assert.equal(sent.length, 1);
       assert.equal(sent[0].role, entry.role);
 
-      const text = await panel.textContent();
+      const text = paragraphs[0];
       if (entry.role === "founder") {
         assert.match(text, /founders@notify\.fndryx\.io/);
         assert.match(text, /within a day/);
       }
-      // No date, no event, nothing about capital, and no placeholder.
-      assert.doesNotMatch(text, /20\d\d|January|event|capital|fund|placeholder/i);
+      // No date, no event, nothing about capital.
+      assert.doesNotMatch(text, /20\d\d|January|event|capital|fund/i);
       await page.close();
     });
   }

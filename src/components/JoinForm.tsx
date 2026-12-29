@@ -63,8 +63,8 @@ const SUBMIT_LABEL: Record<Role, string> = {
 
 const SUCCESS: Record<Role, { heading: string; message: string }> = {
   founder: {
-    heading: FOUNDER_CONFIRMATION_HEADING,
-    message: FOUNDER_CONFIRMATION_SENTENCES.join(" "),
+    heading: "You’re on the list.",
+    message: "We’ll email you when a program or event fits your company.",
   },
   operator: {
     heading: "Thanks for reaching out.",
@@ -75,6 +75,18 @@ const SUCCESS: Record<Role, { heading: string; message: string }> = {
     message: "We’ll reply personally within two business days.",
   },
 };
+
+// The new founder confirmation (src/lib/founder-confirmation.ts). The mode is
+// built in by next.config.ts, the same one the e-mail route uses; anything
+// other than "final" or "placeholder" keeps today's confirmation above.
+const FOUNDER_MODE = process.env.FNDRYX_FOUNDER_CONFIRMATION;
+if (FOUNDER_MODE === "final" || FOUNDER_MODE === "placeholder") {
+  SUCCESS.founder = {
+    heading: FOUNDER_CONFIRMATION_HEADING,
+    message: FOUNDER_CONFIRMATION_SENTENCES.join(" "),
+  };
+}
+const SHOW_PLACEHOLDER_NOTE = FOUNDER_MODE === "placeholder";
 
 const FIELD_IDS: Record<JoinField, string> = {
   role: "role",
@@ -248,6 +260,12 @@ export default function JoinForm({ source }: { source: Source }) {
           {SUCCESS[submittedRole].heading}
         </h3>
         <p className="mt-3 max-w-md">{SUCCESS[submittedRole].message}</p>
+        {submittedRole === "founder" && SHOW_PLACEHOLDER_NOTE && (
+          <p className="mt-3 max-w-md text-sm text-steel-400">
+            [Placeholder: preview only. The live site keeps today’s
+            confirmation until the e-mail wording is final.]
+          </p>
+        )}
       </div>
     );
   }

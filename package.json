@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "claim-check": "node scripts/claim-check.mjs",
-    "test": "node --test --test-concurrency=1 tests/protected-page/unit.test.mjs tests/protected-page/site.test.mjs tests/protected-page/browser.test.mjs tests/join-form/confirmation.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/protected-page/unit.test.mjs tests/protected-page/site.test.mjs tests/protected-page/browser.test.mjs tests/join-form/confirmation.test.mjs tests/join-form/live-build.test.mjs",
     "test:store": "node --test --test-force-exit tests/protected-page/store.test.mjs"
   },
   "dependencies": {

@@ -2,7 +2,7 @@
 // and in the confirmation e-mail (src/app/api/founder-forge/route.ts).
 // Program and investor confirmations are not here and do not change.
 
-// On the page. Approved wording, word for word.
+// The new confirmation on the page. Approved wording, word for word.
 export const FOUNDER_CONFIRMATION_HEADING = "You’re signed up.";
 export const FOUNDER_CONFIRMATION_SENTENCES = [
   "Your invitation, with a personal code, arrives by e-mail within a day.",
@@ -10,18 +10,33 @@ export const FOUNDER_CONFIRMATION_SENTENCES = [
   "The assessment takes about 10 minutes.",
 ] as const;
 
-// In the e-mail. PLACEHOLDER: this wording is not final.
+// The e-mail wording is a setting, FOUNDER_CONFIRMATION_EMAIL_WORDING (in
+// Vercel). Until it holds final wording, the new confirmation is a placeholder:
 //
-// While FOUNDER_EMAIL_IS_PLACEHOLDER is true:
-//   - every founder confirmation e-mail opens with the line below, so a test
-//     e-mail from a preview is plainly marked;
-//   - a build of the live site stops with an error (see next.config.ts), so
-//     the placeholder can never reach fndryx.io. Previews and checks still
-//     build.
-// When the wording is final: put it in FOUNDER_EMAIL_SENTENCES and set the
-// flag to false, in the same change.
-export const FOUNDER_EMAIL_IS_PLACEHOLDER = true;
-export const FOUNDER_EMAIL_PLACEHOLDER_LINE =
-  "[PLACEHOLDER: the wording of this e-mail is not final.]";
-export const FOUNDER_EMAIL_SENTENCES: readonly string[] =
-  FOUNDER_CONFIRMATION_SENTENCES;
+//   - live site: hidden. Founders see and get exactly today's confirmation,
+//     on the page and by e-mail.
+//   - previews: shown, marked as a placeholder, with the page sentences
+//     standing in for the e-mail wording.
+//
+// The page and the e-mail always switch together: next.config.ts decides the
+// mode once per build and both read that one decision. To switch on: put the
+// final wording in the live setting, then redeploy.
+export type FounderConfirmationMode = "today" | "placeholder" | "final";
+
+// Empty, the placeholder marker, "Wording to come" or any square bracket
+// counts as not set.
+export function isWordingSet(value: string | undefined): boolean {
+  const v = (value ?? "").trim();
+  if (v === "") return false;
+  if (v.includes("[") || v.includes("]")) return false;
+  if (/placeholder|wording to come/i.test(v)) return false;
+  return true;
+}
+
+export function founderConfirmationMode(options: {
+  live: boolean;
+  wording: string | undefined;
+}): FounderConfirmationMode {
+  if (isWordingSet(options.wording)) return "final";
+  return options.live ? "today" : "placeholder";
+}

@@ -1,11 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { GENERIC_ERROR, validateJoin, type Role } from "@/lib/join-form";
-import {
-  FOUNDER_EMAIL_IS_PLACEHOLDER,
-  FOUNDER_EMAIL_PLACEHOLDER_LINE,
-  FOUNDER_EMAIL_SENTENCES,
-} from "@/lib/founder-confirmation";
+import { FOUNDER_CONFIRMATION_SENTENCES } from "@/lib/founder-confirmation";
 
 type SubmitBody = {
   role: Role;
@@ -55,13 +51,39 @@ const SIGN_OFF_HTML = `<p ${SIGNATURE}>Kevin Harnist and Patrick Tiettmeyer<br /
 const SIGN_OFF_TEXT = `Kevin Harnist and Patrick Tiettmeyer
 FNDRYx`;
 
-// The wording is in src/lib/founder-confirmation.ts (still a placeholder:
-// see there).
 function founderEmail(fullName: string) {
-  const body = FOUNDER_EMAIL_SENTENCES.join(" ");
-  const marker = FOUNDER_EMAIL_IS_PLACEHOLDER
-    ? FOUNDER_EMAIL_PLACEHOLDER_LINE
-    : "";
+  const html = wrapHtml(`
+    <p ${GREETING}>Hi ${escapeHtml(fullName)},</p>
+    <p ${P}>Thanks for joining the FNDRYx founder list.</p>
+    <p ${P}>FNDRYx opens through partner programs and events, and we'll email you when one fits your company. You'll take a structured readiness assessment and get a founder report built from your own answers. With your consent, a short check-in every 21 days, starting January 2027. Founders never pay for their own assessment.</p>
+    <p ${P}>Questions? Just reply.</p>
+    ${SIGN_OFF_HTML}
+  `);
+  const text = `Hi ${fullName},
+
+Thanks for joining the FNDRYx founder list.
+
+FNDRYx opens through partner programs and events, and we'll email you when one fits your company. You'll take a structured readiness assessment and get a founder report built from your own answers. With your consent, a short check-in every 21 days, starting January 2027. Founders never pay for their own assessment.
+
+Questions? Just reply.
+
+${SIGN_OFF_TEXT}`;
+  return {
+    subject: "You're on the FNDRYx founder list",
+    html,
+    text,
+  };
+}
+
+// The new founder confirmation e-mail. Sent only when the build's mode (set in
+// next.config.ts, see src/lib/founder-confirmation.ts) is "final" or, on a
+// preview, "placeholder". Any other mode sends today's e-mail above.
+const FOUNDER_MODE = process.env.FNDRYX_FOUNDER_CONFIRMATION;
+const FOUNDER_EMAIL_WORDING = process.env.FNDRYX_FOUNDER_EMAIL_WORDING ?? "";
+const PLACEHOLDER_LINE =
+  "[PLACEHOLDER: the wording of this e-mail is not final.]";
+
+function newFounderEmail(fullName: string, body: string, marker: string) {
   const html = wrapHtml(`
     ${marker ? `<p ${P}><strong>${escapeHtml(marker)}</strong></p>` : ""}
     <p ${GREETING}>Hi ${escapeHtml(fullName)},</p>
@@ -77,10 +99,24 @@ Questions? Just reply.
 
 ${SIGN_OFF_TEXT}`;
   return {
-    subject: "You're on the FNDRYx founder list",
+    subject: "You're signed up for FNDRYx",
     html,
     text,
   };
+}
+
+function founderConfirmationEmail(fullName: string) {
+  if (FOUNDER_MODE === "final" && FOUNDER_EMAIL_WORDING) {
+    return newFounderEmail(fullName, FOUNDER_EMAIL_WORDING, "");
+  }
+  if (FOUNDER_MODE === "placeholder") {
+    return newFounderEmail(
+      fullName,
+      FOUNDER_CONFIRMATION_SENTENCES.join(" "),
+      PLACEHOLDER_LINE,
+    );
+  }
+  return founderEmail(fullName);
 }
 
 function operatorEmail(fullName: string) {
@@ -225,7 +261,7 @@ export async function POST(request: Request) {
       const resend = new Resend(resendApiKey);
       const tmpl =
         role === "founder"
-          ? founderEmail(fullName)
+          ? founderConfirmationEmail(fullName)
           : role === "capital_provider"
             ? capitalEmail(fullName)
             : operatorEmail(fullName);

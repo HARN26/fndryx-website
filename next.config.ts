@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
-import { FOUNDER_EMAIL_IS_PLACEHOLDER } from "./src/lib/founder-confirmation";
+import { founderConfirmationMode } from "./src/lib/founder-confirmation";
 
 const nextConfig: NextConfig = {
   async redirects() {
@@ -21,18 +21,38 @@ const nextConfig: NextConfig = {
   },
 };
 
-// Placeholder wording must never reach the live site. Vercel builds the live
-// site with VERCEL_ENV=production; previews, CI and local builds go ahead.
+// Placeholder wording must never reach the live site (see
+// src/lib/founder-confirmation.ts). The founder confirmation's mode is decided
+// here, once per build, and built into both the page and the e-mail route, so
+// the two can never disagree. Vercel builds the live site with
+// VERCEL_ENV=production.
 export default function config(phase: string): NextConfig {
+  const live = process.env.VERCEL_ENV === "production";
+  const wording = (process.env.FOUNDER_CONFIRMATION_EMAIL_WORDING ?? "").trim();
+  const mode = founderConfirmationMode({ live, wording });
+
+  // One line for the launch check, printed once per build (Next.js loads this
+  // file more than once). Short names only, never the wording.
   if (
     phase === PHASE_PRODUCTION_BUILD &&
-    process.env.VERCEL_ENV === "production" &&
-    FOUNDER_EMAIL_IS_PLACEHOLDER
+    live &&
+    !process.env.FNDRYX_PLACEHOLDERS_LOGGED
   ) {
-    throw new Error(
-      "Live-site build stopped: the founder confirmation e-mail still has placeholder wording. " +
-        "Put the final wording in src/lib/founder-confirmation.ts and set FOUNDER_EMAIL_IS_PLACEHOLDER to false.",
-    );
+    process.env.FNDRYX_PLACEHOLDERS_LOGGED = "1";
+    const hidden = mode === "today" ? ["confirmation-email"] : [];
+    console.log(`placeholders hidden: ${hidden.length ? hidden.join(", ") : "none"}`);
   }
-  return nextConfig;
+
+  return {
+    ...nextConfig,
+    // Test runs only: build into a separate folder.
+    ...(process.env.FNDRYX_TEST_DIST_DIR
+      ? { distDir: process.env.FNDRYX_TEST_DIST_DIR }
+      : {}),
+    env: {
+      FNDRYX_FOUNDER_CONFIRMATION: mode,
+      // Read only by the e-mail route, never by the page.
+      FNDRYX_FOUNDER_EMAIL_WORDING: mode === "final" ? wording : "",
+    },
+  };
 }
