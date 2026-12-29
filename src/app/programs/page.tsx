@@ -32,11 +32,11 @@ const NAV_LINKS = [
   { href: "#get", label: "What you get" },
   { href: "#ways", label: "Ways to work with us" },
   { href: "#steps", label: "How it works" },
-  { href: "/", label: "For founders" },
+  { href: "/founders", label: "For founders" },
 ];
 const NAV_CTA = { href: "#talk", label: "Contact FNDRYx" };
 const FOOTER_LINKS = [
-  { href: "/", label: "For founders" },
+  { href: "/founders", label: "For founders" },
   { href: "#steps", label: "How it works" },
 ];
 

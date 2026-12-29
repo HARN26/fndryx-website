@@ -27,6 +27,9 @@ import {
 // "Join the founder list"; Program, university, event or region shows
 // "Contact FNDRYx"; Investor shows "Stay in touch".
 //
+// Founder page: no role switch (every entry is saved as the role "founder"),
+// with the founder questions.
+//
 // Programs page: no role switch (every entry is saved as the role
 // "operator"). Organization type, "What are you planning?" and the optional
 // "About how many founders?" are saved with the entry.
@@ -115,6 +118,7 @@ const getServerUrlRole = (): Role | null => null;
 
 export default function JoinForm({ source }: { source: Source }) {
   const programs = source === "programs";
+  const foundersOnly = source === "founders";
   const urlRole = useSyncExternalStore(
     subscribeToUrl,
     getUrlRole,
@@ -123,7 +127,9 @@ export default function JoinForm({ source }: { source: Source }) {
   const [chosenRole, setChosenRole] = useState<Role | null>(null);
   const role: Role = programs
     ? "operator"
-    : (chosenRole ?? urlRole ?? "founder");
+    : foundersOnly
+      ? "founder"
+      : (chosenRole ?? urlRole ?? "founder");
   const [formData, setFormData] = useState<FormData>(initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRole, setSubmittedRole] = useState<Role | null>(null);
@@ -250,7 +256,7 @@ export default function JoinForm({ source }: { source: Source }) {
 
   return (
     <form onSubmit={handleSubmit} className={panelClass} noValidate>
-      {!programs && (
+      {!programs && !foundersOnly && (
         <div>
           <label htmlFor="role" className={labelClass}>
             Your role

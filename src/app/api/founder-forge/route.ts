@@ -137,7 +137,10 @@ export async function POST(request: Request) {
     company: str(raw?.company),
     stage: str(raw?.stage),
     // Which page the entry came from. Saved with the entry.
-    source: raw?.source === "programs" ? "programs" : "home",
+    source:
+      raw?.source === "programs" || raw?.source === "founders"
+        ? raw.source
+        : "home",
     // Programs page only.
     operatorType: str(raw?.operatorType),
     planning: str(raw?.planning),
