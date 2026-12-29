@@ -32,6 +32,58 @@ const SIGN_UP_ON = {
   FOUNDER_CONFIRMATION_EMAIL_WORDING: "Made-up confirmation line.",
 };
 
+// The approved copy, word for word, in page order (preview with a ticket link,
+// so the Summit section shows). Every line must be on the page.
+const COPY = [
+  "What is your biggest challenge right now, and what is in your way?",
+  "Know where you stand. Know what to work on next.",
+  "Take the FNDRYx assessment in about 10 minutes and get your own report: what is in place, what to work on next, and a first step for each.",
+  "Sign up",
+  "There is no charge to founders for the assessment, the report or check-ins.",
+  "What you get",
+  "Your report",
+  "What is in place, what to work on next, and a first step for each. It is a report, not a rating.",
+  "A check-in every 21 days",
+  "About 5 minutes. It shows what moved since last time and what to work on next. You can stop at any time.",
+  "A record that is yours",
+  "Your report and every check-in, kept in one place over time.",
+  "How it works",
+  "Tell us who you are and where you are building.",
+  "Get your invitation",
+  "We e-mail you a personal code within a day.",
+  "Take the assessment",
+  "About 10 minutes.",
+  "Get your report, then check in",
+  "Your report comes first. A short check-in follows every 21 days.",
+  "Work on it together",
+  "Founders Summit - Cincinnati, Wednesday, February 24, 2027",
+  "Bring your biggest challenge. Leave with your next move and a 90-day plan. An afternoon of work at a table of four or five founders, in Cincinnati, open to founders from across the region. In collaboration with Midwest House.",
+  "Reserve now",
+  "$50. Seats are limited.",
+  "Cincinnati is the first Founders Summit. The next one goes where founders sign up.",
+  "Questions",
+  "What does it cost?",
+  "Is this a score or a rating?",
+  "No. It is a report on what is in place and what to work on next. FNDRYx does not publish a score, a rank or a label on any founder.",
+  "Will this get me funded?",
+  "No. Taking the assessment is not an application for capital, and FNDRYx makes no promise about funding.",
+  "What happens after the report?",
+  "A short check-in every 21 days. You can stop them at any time.",
+];
+// Removed from the page (Kevin, Dec 29): the "It has run before" section.
+const REMOVED = ["It has run before", "58 founders", "Grand Rapids"];
+
+// The page's visible text, one space between words.
+const pageText = (html) =>
+  html
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<!-- -->/g, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
+const headings = (html) =>
+  [...html.matchAll(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/g)].map((m) => pageText(m[1]).trim());
+
 // The pages a visitor can reach from the header, the footer and the home page.
 const PAGES = ["/", "/programs", "/privacy", "/sitemap.xml", "/a-page-that-does-not-exist"];
 
@@ -127,7 +179,16 @@ const CASES = [
       assert.match(line[0], / \| new founder sign-up: ON \| founder page: PUBLISHED$/);
 
       assert.equal(pages["/founders"].status, 200);
-      assert.ok(pages["/founders"].html.includes("Know where you stand. Know what to work on next."));
+      // No ticket link here: no Summit section. How it works runs straight
+      // into Questions.
+      assert.deepEqual(headings(pages["/founders"].html), [
+        "Know where you stand. Know what to work on next.",
+        "What you get",
+        "How it works",
+        "Questions",
+        "Sign up",
+      ]);
+      for (const gone of REMOVED) assert.ok(!pageText(pages["/founders"].html).includes(gone), gone);
 
       const home = pages["/"].html;
       assert.ok(home.includes("See how it works for founders"));
@@ -141,13 +202,30 @@ const CASES = [
     },
   },
   {
-    name: "preview, nothing set: the founder page loads, with 'Wording to come'",
+    name: "preview, ticket link set: the founder page loads, every approved line in order, with 'Wording to come'",
     distDir: ".next-test-founders-preview-switch",
-    extra: { VERCEL_ENV: "preview" },
+    extra: { VERCEL_ENV: "preview", SUMMIT_TICKET_LINK: "https://example.com/made-up-tickets" },
     check(log, pages) {
       assert.ok(!log.includes("placeholders hidden:"), "a preview build prints no launch-check line");
       assert.equal(pages["/founders"].status, 200);
       assert.ok(pages["/founders"].html.includes("Wording to come"));
+      const text = pageText(pages["/founders"].html);
+      let from = 0;
+      for (const line of COPY) {
+        const at = text.indexOf(line, from);
+        assert.ok(at >= 0, `missing or out of order: ${line}`);
+        from = at + line.length;
+      }
+      for (const gone of REMOVED) assert.ok(!text.includes(gone), gone);
+      // With the Summit section, How it works runs straight into it.
+      assert.deepEqual(headings(pages["/founders"].html), [
+        "Know where you stand. Know what to work on next.",
+        "What you get",
+        "How it works",
+        "Founders Summit - Cincinnati, Wednesday, February 24, 2027",
+        "Questions",
+        "Sign up",
+      ]);
       assert.ok(linksToFounderPage(pages["/"].html));
     },
   },
