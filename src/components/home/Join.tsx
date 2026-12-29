@@ -1,8 +1,12 @@
+import Link from "next/link";
 import FounderLinks from "@/components/FounderLinks";
+import { FOUNDER_PAGE_ON } from "@/lib/founder-page-switch";
 import JoinForm from "@/components/JoinForm";
 
-// Get on the list (Dec 2026 launch design): the text and the two founder
-// links, with the form beside them (below them on phones).
+// Get on the list (Dec 2026 launch design): the text, the button to the
+// founder page and the two founder links, with the form beside them (below
+// them on phones). The form is for programs and investors: founders sign up
+// on /founders.
 export default function Join() {
   return (
     <section id="join" aria-labelledby="join-heading" className="relative">
@@ -16,11 +20,26 @@ export default function Join() {
           >
             Get on the list.
           </h2>
-          <p className="mt-5 max-w-[420px]">
-            FNDRYx opens through partner programs and events. Tell us who you
-            are. Founders hear from us when a partner program or event opens.
-            Programs and investors hear from Patrick or Kevin.
-          </p>
+          {FOUNDER_PAGE_ON ? (
+            <>
+              <p className="mt-5 max-w-[420px]">
+                Tell us who you are. Programs and investors hear from Patrick or
+                Kevin.
+              </p>
+              <Link
+                href="/founders"
+                className="btn-primary mt-6 w-full px-[22px] py-[13px] sm:w-auto"
+              >
+                For founders
+              </Link>
+            </>
+          ) : (
+            // Today's text, while the founder page is not published.
+            <p className="mt-5 max-w-[420px]">
+              FNDRYx opens through partner programs and events. Tell us who you
+              are. Programs and investors hear from Patrick or Kevin.
+            </p>
+          )}
           <FounderLinks />
         </div>
         <div className="min-w-0 lg:flex-[1_1_440px]">

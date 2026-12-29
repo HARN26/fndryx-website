@@ -11,7 +11,7 @@ export const WORDING_TO_COME = "Wording to come";
 
 // name: the short name printed in the build log, never the wording itself.
 // built: the value the form reads.
-const WORDING_SETTINGS = [
+export const WORDING_SETTINGS = [
   {
     name: "age-tickbox",
     setting: "FOUNDER_AGE_WORDING",

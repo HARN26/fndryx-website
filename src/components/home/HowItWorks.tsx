@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { FOUNDER_PAGE_ON } from "@/lib/founder-page-switch";
 import { t } from "@/lib/motion";
 import Link from "next/link";
 
@@ -32,7 +33,7 @@ const STEPS = [
   {
     n: "03",
     title: "Check in",
-    body: "With your consent, a short check-in every 21 days, starting January 2027. You can stop at any time.",
+    body: "With your consent, a short check-in every 21 days. You can stop at any time.",
   },
 ];
 
@@ -41,7 +42,10 @@ const CARDS = [
     label: "YOUR OWN REPORT",
     title: "Founders",
     body: "Your own report and, with consent, a record you build over time.",
-    link: { href: "#join", text: "Join the founder list", role: "founder" },
+    // The founder page when it is published; today's form when not.
+    link: FOUNDER_PAGE_ON
+      ? { href: "/founders", text: "See how it works for founders" }
+      : { href: "#join", text: "Join the founder list", role: "founder" },
   },
   {
     label: "AGGREGATE",

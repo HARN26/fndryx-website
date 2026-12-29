@@ -74,7 +74,7 @@ export function cleanSrcTag(value: unknown): string {
 }
 
 // Which page an entry came from. Saved with the entry.
-export type Source = "home" | "programs";
+export type Source = "home" | "programs" | "founders";
 
 // Programs page form (Dec 2026). Values are saved with the entry; labels are
 // what the visitor sees. Entries from before Dec 2026 keep their old values.
@@ -176,6 +176,10 @@ export function validateJoin(
         ? "Please enter a company or organization."
         : "Please enter your company or organization.",
     };
+  }
+  // The founder page's form takes founders only.
+  if (data.source === "founders" && data.role !== "founder") {
+    return { ok: false, field: "role", message: GENERIC_ERROR };
   }
   if (data.role === "founder" && newFounderQuestions) {
     for (const field of ["age18", "usBased"] as const) {

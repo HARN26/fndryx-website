@@ -32,7 +32,15 @@ const FINAL = {
 const STATES = {
   // One wording still to come: that alone keeps every new question hidden.
   liveMissing: { VERCEL_ENV: "production", ...FINAL, FOUNDER_US_WORDING: "Wording to come" },
-  liveFinal: { VERCEL_ENV: "production", ...FINAL },
+  // All wording set includes the founder confirmation e-mail's.
+  liveFinal: {
+    VERCEL_ENV: "production",
+    ...FINAL,
+    FOUNDER_CONFIRMATION_EMAIL_WORDING: "Made-up confirmation line.",
+    // The founder page's two wordings, so nothing is hidden.
+    FOUNDERS_WHO_SEES_WORDING: "Made-up answer.",
+    FOUNDERS_ELIGIBILITY_WORDING: "Made-up eligibility line.",
+  },
   preview: { VERCEL_ENV: "preview" },
 };
 
@@ -187,7 +195,9 @@ describe("the built site", () => {
     standIn.state.failSaves = false;
   };
 
-  async function openForm(name, { path = "/", phone = false } = {}) {
+  // The founder form is on /founders while the founder page is published (the
+  // new sign-up ON, or a preview). The liveMissing test opens the home page.
+  async function openForm(name, { path = "/founders", phone = false } = {}) {
     reset();
     const context = await browser.newContext(
       phone ? { viewport: { width: 375, height: 800 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 900 } },
@@ -218,10 +228,16 @@ describe("the built site", () => {
 
   test("live, a wording still to come: today's founder form, saved exactly as today", async () => {
     const lines = built.liveMissing.log.split("\n").filter((l) => l.includes("placeholders hidden"));
-    assert.deepEqual(lines, ["placeholders hidden: us-tickbox"]);
+    // The founder confirmation e-mail's wording is not set here either.
+    assert.deepEqual(lines, [
+      "placeholders hidden: us-tickbox, confirmation-email, founders-who-sees, founders-eligibility | new founder sign-up: OFF, missing FOUNDER_US_WORDING, FOUNDER_CONFIRMATION_EMAIL_WORDING | founder page: NOT PUBLISHED",
+    ]);
     assert.doesNotMatch(browserText(built.liveMissing.dir), /wording to come|Made-up age line/i);
 
     const { page, form, close } = await openForm("liveMissing", { path: "/?src=linkedin-kevin" });
+    // The new sign-up is OFF here, so the founder page is not published and
+    // the founder form is on the home page, as today.
+    assert.equal((await fetch(`${site.liveMissing.base}/founders`)).status, 404);
     assert.equal(await form.locator("input[type=checkbox], #nc, #zp, #cs, #hf").count(), 0);
     assert.deepEqual(await form.locator("label").allInnerTexts(), [
       "Your role", "Full name", "Email", "Company or organization", "Company stage",
@@ -238,9 +254,9 @@ describe("the built site", () => {
 
   for (const phone of [true, false]) {
     test(`live, all wording set, ${phone ? "phone" : "desktop"}: every new column and the link tag are saved`, async () => {
-      const { page, form, close } = await openForm("liveFinal", { path: "/?src=linkedin-kevin", phone });
+      const { page, form, close } = await openForm("liveFinal", { path: "/founders?src=linkedin-kevin", phone });
       assert.deepEqual(await form.locator("label").allInnerTexts(), [
-        "Your role", "Full name", "E-mail", "Company",
+        "Full name", "E-mail", "Company",
         FINAL.FOUNDER_AGE_WORDING, FINAL.FOUNDER_US_WORDING,
         "Nearest city", "ZIP code", "Where is the company today?", "How did you hear about FNDRYx?",
       ]);
@@ -255,18 +271,18 @@ describe("the built site", () => {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "scrolls sideways");
 
       // A link on the page changes the address; the tag is kept.
-      await page.evaluate(() => history.replaceState(null, "", "/#join"));
+      await page.evaluate(() => history.replaceState(null, "", "/founders#sign-up"));
       await fill(form);
       await send(form);
       await form.waitFor({ state: "detached" });
-      assert.deepEqual(standIn.got.live, [{ role: "founder", ...PERSON, source: "home", ...NEW_ANSWERS, srcTag: "linkedin-kevin" }]);
+      assert.deepEqual(standIn.got.live, [{ role: "founder", ...PERSON, source: "founders", ...NEW_ANSWERS, srcTag: "linkedin-kevin" }]);
       assert.equal(standIn.got.test.length, 0);
       await close();
     });
   }
 
   test("live, all wording set: the build log says none", () => {
-    assert.match(built.liveFinal.log, /^placeholders hidden: none$/m);
+    assert.match(built.liveFinal.log, /^placeholders hidden: none \| new founder sign-up: ON \| founder page: PUBLISHED$/m);
   });
 
   test("a box left unticked, or a question skipped, is not sent", async () => {
@@ -305,52 +321,95 @@ describe("the built site", () => {
     await close();
   });
 
+  // One entry per founder question: what to leave out, and the message.
+  const QUESTIONS = [
+    { id: "nm", leaveOut: (f) => f.locator("#nm").fill(""), message: "Please enter your full name." },
+    { id: "em", leaveOut: (f) => f.locator("#em").fill("not-an-address"), message: "Please enter a valid email address." },
+    { id: "co", leaveOut: (f) => f.locator("#co").fill(""), message: "Please enter your company or organization." },
+    { id: "ag", leaveOut: (f) => f.locator("#ag").uncheck(), message: UNTICKED },
+    { id: "us", leaveOut: (f) => f.locator("#us").uncheck(), message: UNTICKED },
+    { id: "nc", leaveOut: (f) => f.locator("#nc").selectOption(""), message: "Please choose one." },
+    { id: "zp", leaveOut: (f) => f.locator("#zp").fill("4520"), message: "Enter a five-digit ZIP code." },
+    { id: "cs", leaveOut: (f) => f.locator("#cs").selectOption(""), message: "Please choose one." },
+    { id: "hf", leaveOut: (f) => f.locator("#hf").selectOption(""), message: "Please choose one." },
+  ];
   for (const phone of [true, false]) {
-    test(`the tick-box message, ${phone ? "phone" : "desktop"}: at the boxes, in view, in a colour that stands out, every time`, async () => {
-      const { page, form, close } = await openForm("liveFinal", { phone });
-      // Short enough that the boxes and the button cannot both be on screen.
-      await page.setViewportSize({ width: phone ? 375 : 1280, height: 420 });
-      await fill(form, { ticks: ["#ag"] });
-      const alert = form.locator("#ticks").getByRole("alert");
-      for (const attempt of [1, 2]) {
-        await form.locator("button").scrollIntoViewIfNeeded();
-        if (attempt === 2) {
-          await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-          await page.waitForFunction(() => document.querySelector("#ticks").getBoundingClientRect().bottom < 0);
-          // Sent from the keyboard, so nothing but the form moves the page.
+    for (const { id, leaveOut, message } of QUESTIONS) {
+      test(`message at the question (${id}), ${phone ? "phone" : "desktop"}: in view, in a colour that stands out, every time`, async () => {
+        const { page, form, close } = await openForm("liveFinal", { phone });
+        // Short, so a question can be off screen when the entry is sent.
+        await page.setViewportSize({ width: phone ? 375 : 1280, height: 420 });
+        await fill(form);
+        await leaveOut(form);
+        const question = form.locator("[data-question]").filter({ has: page.locator(`#${id}`) });
+        const alert = question.getByRole("alert");
+        for (const attempt of [1, 2]) {
+          // From the end of the page, past the form, so only the form itself
+          // can bring the question back. Repeated until the page rests there:
+          // filling in the form can leave it still moving.
+          await page.evaluate(() => { window.__still = 0; });
+          await page.waitForFunction((i) => {
+            const before = window.scrollY;
+            window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" });
+            window.__still = window.scrollY === before ? window.__still + 1 : 0;
+            return window.__still > 10 && document.getElementById(i).getBoundingClientRect().bottom < 0;
+          }, id, { timeout: 5000 });
           await form.evaluate((f) => f.requestSubmit());
-        } else await send(form);
-        await alert.waitFor();
-        assert.equal(await alert.innerText(), UNTICKED);
-        await page.waitForFunction(() => {
-          const onScreen = (id) => {
-            const r = document.querySelector(id).getBoundingClientRect();
-            return r.top >= 0 && r.bottom <= window.innerHeight;
-          };
-          return ["#ticks", "#ticks [role=alert]", "#ag", "#us"].every(onScreen);
-        }, null, { timeout: 5000 });
-      }
-      assert.equal(await form.getByRole("alert").count(), 1, "not under the button as well");
-      const colour = (l) => l.evaluate((el) => getComputedStyle(el).color);
-      assert.notEqual(await colour(alert), await colour(form.locator("label[for=us]")));
-      assert.equal(await form.locator("#us").evaluate((el) => el === document.activeElement), true);
+          await alert.waitFor();
+          assert.equal(await alert.innerText(), message, `try ${attempt}`);
+          await page.waitForFunction((i) => {
+            const field = document.getElementById(i);
+            const box = field.closest("[data-question]").getBoundingClientRect();
+            return box.top >= 0 && box.bottom <= window.innerHeight;
+          }, id, { timeout: 5000 });
+        }
+        assert.equal(await form.getByRole("alert").count(), 1, "one message, not under the button as well");
+        assert.equal(await page.evaluate(() => document.activeElement.id), id);
+        const look = await alert.evaluate((el) => ({
+          message: getComputedStyle(el).color,
+          // An ordinary label outside the question with the message. (The
+          // founder page has no "Your role" label; every label has one style.)
+          label: getComputedStyle(
+            [...el.closest("form").querySelectorAll("label")].find((l) => !el.parentElement.contains(l)),
+          ).color,
+          outline: getComputedStyle(el.parentElement).borderTopWidth,
+        }));
+        assert.notEqual(look.message, look.label);
+        assert.equal(look.outline, "2px");
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "scrolls sideways");
 
-      // Ticking the box clears the message, and the entry can then be sent.
-      await form.locator("#us").check();
-      assert.equal(await form.getByRole("alert").count(), 0);
-      await send(form);
-      await form.waitFor({ state: "detached" });
-      assert.equal(standIn.got.live.length, 1);
-      await close();
-    });
+        // Answering the question clears the message, and the entry is sent.
+        await fill(form);
+        assert.equal(await form.getByRole("alert").count(), 0);
+        await form.evaluate((f) => f.requestSubmit());
+        await form.waitFor({ state: "detached" });
+        assert.equal(standIn.got.live.length, 1);
+        await close();
+      });
+    }
   }
 
+  test("every other form still shows its messages under the button", async () => {
+    for (const [state, path] of [
+      ["liveMissing", "/"],
+      ["liveFinal", "/?role=operator"],
+      ["liveFinal", "/?role=capital_provider"],
+      ["liveFinal", "/programs"],
+    ]) {
+      const { form, close } = await openForm(state, { path });
+      await send(form);
+      assert.equal(await form.locator("button + [role=alert]").count(), 1, `${state} ${path}`);
+      assert.equal(await form.getByRole("alert").count(), 1);
+      await close();
+    }
+  });
+
   test("a bad link tag saves none", async () => {
-    const { form, close } = await openForm("liveFinal", { path: "/?src=name%40example.com" });
+    const { form, close } = await openForm("liveFinal", { path: "/founders?src=name%40example.com" });
     await fill(form);
     await send(form);
     await form.waitFor({ state: "detached" });
-    assert.deepEqual(standIn.got.live, [{ role: "founder", ...PERSON, source: "home", ...NEW_ANSWERS }]);
+    assert.deepEqual(standIn.got.live, [{ role: "founder", ...PERSON, source: "founders", ...NEW_ANSWERS }]);
     await close();
     reset();
     await post("liveFinal", { role: "founder", source: "home", ...PERSON, ...NEW_ANSWERS, srcTag: "a b" });
@@ -362,7 +421,7 @@ describe("the built site", () => {
     standIn.state.failSaves = true;
     await fill(form);
     await send(form);
-    await form.getByRole("alert").waitFor();
+    await form.locator("button + [role=alert]").waitFor();
     assert.equal(await form.getByRole("alert").innerText(), SAVE_FAILED);
     assert.equal(standIn.got.emails.length, 0);
     await close();
