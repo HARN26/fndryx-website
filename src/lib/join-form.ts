@@ -57,6 +57,10 @@ export const HEARD_FROM = [
   "Somewhere else",
 ];
 
+// Exactly five digits. Kept as text, so a first 0 stays.
+export const isZip = (value: unknown): value is string =>
+  typeof value === "string" && /^[0-9]{5}$/.test(value);
+
 // What a ticked box saves.
 export const TICKED = "true";
 
@@ -106,6 +110,7 @@ export type JoinFields = {
   age18?: unknown;
   usBased?: unknown;
   nearestCity?: unknown;
+  zip?: unknown;
   companyStage?: unknown;
   heardFrom?: unknown;
 };
@@ -122,6 +127,7 @@ export type JoinField =
   | "age18"
   | "usBased"
   | "nearestCity"
+  | "zip"
   | "companyStage"
   | "heardFrom";
 
@@ -191,6 +197,14 @@ export function validateJoin(
       const value = data[field];
       if (!filled(value) || !choices.includes(value)) {
         return { ok: false, field, message: "Please choose one." };
+      }
+      // The ZIP code comes straight after "Nearest city" on the page.
+      if (field === "nearestCity" && !isZip(data.zip)) {
+        return {
+          ok: false,
+          field: "zip",
+          message: "Enter a five-digit ZIP code.",
+        };
       }
     }
   } else if (data.role === "founder") {

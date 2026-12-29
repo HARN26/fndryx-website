@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { chromium } from "playwright";
 import { founderFormBuild, isWordingSet } from "../../src/lib/founder-form-settings.ts";
-import { cleanSrcTag } from "../../src/lib/join-form.ts";
+import { cleanSrcTag, isZip } from "../../src/lib/join-form.ts";
 
 const run = promisify(execFile);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -43,6 +43,7 @@ const NEW_ANSWERS = {
   age18: "true",
   usBased: "true",
   nearestCity: "Dayton",
+  zip: "02139",
   companyStage: "An idea",
   heardFrom: "A program, accelerator or university",
 };
@@ -68,6 +69,12 @@ test("link tags: letters, digits and hyphens, 40 at most", () => {
   assert.equal(cleanSrcTag("a".repeat(40)), "a".repeat(40));
   for (const bad of ["a".repeat(41), "a b", "a_b", "name@example.com", "a\n", "", undefined, 7])
     assert.equal(cleanSrcTag(bad), "", String(bad));
+});
+
+test("ZIP codes: exactly five digits, as text", () => {
+  for (const good of ["45202", "02139"]) assert.equal(isZip(good), true, good);
+  for (const bad of ["", "4520", "452021", "4520a", "45202-1234", " 45202", "45202\n", "٤٥٢٠٢", 45202, undefined])
+    assert.equal(isZip(bad), false, String(bad));
 });
 
 const listen = (srv) => new Promise((r) => srv.listen(0, "127.0.0.1", () => r(srv.address().port)));
@@ -190,13 +197,14 @@ describe("the built site", () => {
     const form = page.locator("form");
     return { page, form, close: () => context.close() };
   }
-  async function fill(form, { ticks = ["#ag", "#us"], picks = true } = {}) {
+  async function fill(form, { ticks = ["#ag", "#us"], picks = true, zip = NEW_ANSWERS.zip } = {}) {
     await form.locator("#nm").fill(PERSON.fullName);
     await form.locator("#em").fill(PERSON.email);
     await form.locator("#co").fill(PERSON.company);
     for (const t of ticks) await form.locator(t).check();
     if (!picks) return;
     await form.locator("#nc").selectOption(NEW_ANSWERS.nearestCity);
+    await form.locator("#zp").fill(zip);
     await form.locator("#cs").selectOption(NEW_ANSWERS.companyStage);
     await form.locator("#hf").selectOption(NEW_ANSWERS.heardFrom);
   }
@@ -214,7 +222,7 @@ describe("the built site", () => {
     assert.doesNotMatch(browserText(built.liveMissing.dir), /wording to come|Made-up age line/i);
 
     const { page, form, close } = await openForm("liveMissing", { path: "/?src=linkedin-kevin" });
-    assert.equal(await form.locator("input[type=checkbox], #nc, #cs, #hf").count(), 0);
+    assert.equal(await form.locator("input[type=checkbox], #nc, #zp, #cs, #hf").count(), 0);
     assert.deepEqual(await form.locator("label").allInnerTexts(), [
       "Your role", "Full name", "Email", "Company or organization", "Company stage",
     ]);
@@ -234,12 +242,13 @@ describe("the built site", () => {
       assert.deepEqual(await form.locator("label").allInnerTexts(), [
         "Your role", "Full name", "E-mail", "Company",
         FINAL.FOUNDER_AGE_WORDING, FINAL.FOUNDER_US_WORDING,
-        "Nearest city", "Where is the company today?", "How did you hear about FNDRYx?",
+        "Nearest city", "ZIP code", "Where is the company today?", "How did you hear about FNDRYx?",
       ]);
       const options = async (id) => (await form.locator(`${id} option`).allInnerTexts()).slice(1).join(" · ");
       assert.equal(await options("#nc"), "Cincinnati · Dayton · Columbus · Indianapolis · Louisville · Lexington · Elsewhere in the United States");
       assert.equal(await options("#cs"), "An idea · Building the product · First customers · Growing revenue");
       assert.equal(await options("#hf"), "A founder · Kevin or Patrick · Midwest House · A program, accelerator or university · LinkedIn · An event · Somewhere else");
+      assert.equal(await form.locator("#zp").getAttribute("inputmode"), "numeric");
       assert.equal(await form.locator("button").innerText(), "Sign up");
       assert.equal(await form.locator("p").innerText(), `Your invitation arrives by e-mail within a day. ${FINAL.FOUNDER_PRIVACY_WORDING}`);
       assert.equal(await form.getByRole("link", { name: "Privacy Policy" }).getAttribute("href"), "/privacy");
@@ -281,6 +290,19 @@ describe("the built site", () => {
       assert.equal(res.status, 400, JSON.stringify(bad));
     }
     assert.deepEqual(standIn.got, { live: [], test: [], emails: [] });
+  });
+
+  test("a ZIP code that is missing or not five digits is not sent", async () => {
+    const { form, close } = await openForm("liveFinal");
+    for (const zip of ["", "4520", "452021", "4520a"]) {
+      await fill(form, { zip });
+      await send(form);
+      assert.equal(await form.getByRole("alert").innerText(), "Enter a five-digit ZIP code.", zip);
+      const res = await post("liveFinal", { role: "founder", source: "home", ...PERSON, ...NEW_ANSWERS, zip });
+      assert.equal(res.status, 400, zip);
+    }
+    assert.deepEqual(standIn.got, { live: [], test: [], emails: [] });
+    await close();
   });
 
   test("a bad link tag saves none", async () => {

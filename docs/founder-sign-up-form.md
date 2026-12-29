@@ -31,6 +31,7 @@ Each live build prints one line in Vercel's build log with the short names of th
 | --- | --- |
 | `age18`, `usBased` | `true`. An entry with either box unticked is never saved. |
 | `nearestCity`, `companyStage`, `heardFrom` | The choice, exactly as shown. |
+| `zip` | The ZIP code: exactly five digits, as text, so a first 0 stays. Anything else is not sent, and the form shows "Enter a five-digit ZIP code." Excel drops a first 0, so do not open and save an export in Excel before passing it on. |
 | `srcTag` | The tag from the link, for example `?src=linkedin-kevin`. Letters, digits and hyphens only, 40 characters at most. Anything else is dropped. |
 
 `source` is the page the form is on, not the link tag. Tagged links should go straight to the page that holds the form. Never put a person's name, e-mail address or anything else about them in a link.

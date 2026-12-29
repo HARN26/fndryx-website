@@ -53,6 +53,7 @@ type FormData = {
   age18: string;
   usBased: string;
   nearestCity: string;
+  zip: string;
   companyStage: string;
   heardFrom: string;
 };
@@ -68,6 +69,7 @@ const initialData: FormData = {
   age18: "",
   usBased: "",
   nearestCity: "",
+  zip: "",
   companyStage: "",
   heardFrom: "",
 };
@@ -105,6 +107,7 @@ const FIELD_IDS: Record<JoinField, string> = {
   age18: "ag",
   usBased: "us",
   nearestCity: "nc",
+  zip: "zp",
   companyStage: "cs",
   heardFrom: "hf",
 };
@@ -278,6 +281,7 @@ export default function JoinForm({ source }: { source: Source }) {
       payload.age18 = formData.age18;
       payload.usBased = formData.usBased;
       payload.nearestCity = formData.nearestCity;
+      payload.zip = formData.zip;
       payload.companyStage = formData.companyStage;
       payload.heardFrom = formData.heardFrom;
       if (srcTag.current) payload.srcTag = srcTag.current;
@@ -460,6 +464,24 @@ export default function JoinForm({ source }: { source: Source }) {
                   </option>
                 ))}
               </select>
+              {field === "nearestCity" && (
+                <>
+                  <label htmlFor={FIELD_IDS.zip} className={labelClass}>
+                    ZIP code
+                  </label>
+                  <input
+                    id={FIELD_IDS.zip}
+                    type="text"
+                    inputMode="numeric"
+                    required
+                    autoComplete="postal-code"
+                    value={formData.zip}
+                    onChange={(e) => update("zip", e.target.value)}
+                    className="mx-in"
+                    {...fieldA11y("zip")}
+                  />
+                </>
+              )}
             </div>
           ))}
         </div>

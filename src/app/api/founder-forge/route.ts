@@ -21,6 +21,7 @@ type SubmitBody = {
   age18?: string;
   usBased?: string;
   nearestCity?: string;
+  zip?: string;
   companyStage?: string;
   heardFrom?: string;
 };
@@ -170,6 +171,7 @@ export async function POST(request: Request) {
     age18: str(raw?.age18),
     usBased: str(raw?.usBased),
     nearestCity: str(raw?.nearestCity),
+    zip: raw?.zip,
     companyStage: str(raw?.companyStage),
     heardFrom: str(raw?.heardFrom),
   };
@@ -196,6 +198,7 @@ export async function POST(request: Request) {
     age18,
     usBased,
     nearestCity,
+    zip,
     companyStage,
     heardFrom,
   } = fields as SubmitBody & { source: string };
@@ -209,11 +212,12 @@ export async function POST(request: Request) {
       source,
     };
     if (role === "founder" && NEW_FOUNDER_QUESTIONS) {
-      // All five were checked above, so none is empty here.
+      // All of these were checked above, so none is empty here.
       Object.assign(formspreePayload, {
         age18,
         usBased,
         nearestCity,
+        zip,
         companyStage,
         heardFrom,
       });
