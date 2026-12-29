@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { GENERIC_ERROR, validateJoin, type Role } from "@/lib/join-form";
+import {
+  GENERIC_ERROR,
+  NEW_FOUNDER_QUESTIONS,
+  cleanSrcTag,
+  validateJoin,
+  type Role,
+} from "@/lib/join-form";
+import { FOUNDER_CONFIRMATION_SENTENCES } from "@/lib/founder-confirmation";
 
 type SubmitBody = {
   role: Role;
@@ -12,11 +19,20 @@ type SubmitBody = {
   operatorType?: string;
   planning?: string;
   founderCount?: string;
+  age18?: string;
+  usBased?: string;
+  nearestCity?: string;
+  companyStage?: string;
+  heardFrom?: string;
 };
 
 const FROM = "FNDRYx <forge@fndryx.io>";
 // Replies go to Kevin until forge@fndryx.io is confirmed to reach someone.
 const REPLY_TO = "kevin@fndryx.io";
+
+// Shown on previews only.
+const NO_TEST_FORM =
+  "This is a preview and its test form is not connected (FORMSPREE_TEST_ENDPOINT is empty). Nothing was sent.";
 
 const escapeHtml = (s: string) =>
   s
@@ -74,6 +90,50 @@ ${SIGN_OFF_TEXT}`;
   };
 }
 
+// The new founder confirmation e-mail. Sent only when the build's mode (set in
+// next.config.ts, see src/lib/founder-confirmation.ts) is "final" or, on a
+// preview, "placeholder". Any other mode sends today's e-mail above.
+const FOUNDER_MODE = process.env.FNDRYX_FOUNDER_CONFIRMATION;
+const FOUNDER_EMAIL_WORDING = process.env.FNDRYX_FOUNDER_EMAIL_WORDING ?? "";
+const PLACEHOLDER_LINE =
+  "[PLACEHOLDER: the wording of this e-mail is not final.]";
+
+function newFounderEmail(fullName: string, body: string, marker: string) {
+  const html = wrapHtml(`
+    ${marker ? `<p ${P}><strong>${escapeHtml(marker)}</strong></p>` : ""}
+    <p ${GREETING}>Hi ${escapeHtml(fullName)},</p>
+    <p ${P}>${escapeHtml(body)}</p>
+    <p ${P}>Questions? Just reply.</p>
+    ${SIGN_OFF_HTML}
+  `);
+  const text = `${marker ? `${marker}\n\n` : ""}Hi ${fullName},
+
+${body}
+
+Questions? Just reply.
+
+${SIGN_OFF_TEXT}`;
+  return {
+    subject: "You're signed up for FNDRYx",
+    html,
+    text,
+  };
+}
+
+function founderConfirmationEmail(fullName: string) {
+  if (FOUNDER_MODE === "final" && FOUNDER_EMAIL_WORDING) {
+    return newFounderEmail(fullName, FOUNDER_EMAIL_WORDING, "");
+  }
+  if (FOUNDER_MODE === "placeholder") {
+    return newFounderEmail(
+      fullName,
+      FOUNDER_CONFIRMATION_SENTENCES.join(" "),
+      PLACEHOLDER_LINE,
+    );
+  }
+  return founderEmail(fullName);
+}
+
 function operatorEmail(fullName: string) {
   const html = wrapHtml(`
     <p ${GREETING}>Hi ${escapeHtml(fullName)},</p>
@@ -111,12 +171,21 @@ ${SIGN_OFF_TEXT}`;
 }
 
 export async function POST(request: Request) {
-  const formspreeEndpoint = process.env.FORMSPREE_ENDPOINT;
+  // Only the live site saves to the live form. Every other copy of the site
+  // uses the test form, and sends nothing at all if that is not set.
+  const live = process.env.VERCEL_ENV === "production";
+  const formspreeEndpoint = live
+    ? process.env.FORMSPREE_ENDPOINT
+    : process.env.FORMSPREE_TEST_ENDPOINT;
+  if (!live && !formspreeEndpoint) {
+    console.error("founder-forge: FORMSPREE_TEST_ENDPOINT is not set");
+    return NextResponse.json({ error: NO_TEST_FORM }, { status: 503 });
+  }
   const resendApiKey = process.env.RESEND_API_KEY;
 
   if (!formspreeEndpoint || !resendApiKey) {
     console.error(
-      "Missing required env vars: FORMSPREE_ENDPOINT and/or RESEND_API_KEY"
+      "Missing required env vars: the Formspree endpoint and/or RESEND_API_KEY"
     );
     return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 });
   }
@@ -137,11 +206,20 @@ export async function POST(request: Request) {
     company: str(raw?.company),
     stage: str(raw?.stage),
     // Which page the entry came from. Saved with the entry.
-    source: raw?.source === "programs" ? "programs" : "home",
+    source:
+      raw?.source === "programs" || raw?.source === "founders"
+        ? raw.source
+        : "home",
     // Programs page only.
     operatorType: str(raw?.operatorType),
     planning: str(raw?.planning),
     founderCount: str(raw?.founderCount),
+    // Founders only, once the new questions show.
+    age18: str(raw?.age18),
+    usBased: str(raw?.usBased),
+    nearestCity: str(raw?.nearestCity),
+    companyStage: str(raw?.companyStage),
+    heardFrom: str(raw?.heardFrom),
   };
 
   const check = validateJoin(fields);
@@ -163,6 +241,11 @@ export async function POST(request: Request) {
     operatorType,
     planning,
     founderCount,
+    age18,
+    usBased,
+    nearestCity,
+    companyStage,
+    heardFrom,
   } = fields as SubmitBody & { source: string };
 
   try {
@@ -173,7 +256,20 @@ export async function POST(request: Request) {
       company,
       source,
     };
-    if (role === "founder" && stage) formspreePayload.stage = stage;
+    if (role === "founder" && NEW_FOUNDER_QUESTIONS) {
+      // All five were checked above, so none is empty here.
+      Object.assign(formspreePayload, {
+        age18,
+        usBased,
+        nearestCity,
+        companyStage,
+        heardFrom,
+      });
+      const srcTag = cleanSrcTag(raw?.srcTag);
+      if (srcTag) formspreePayload.srcTag = srcTag;
+    } else if (role === "founder" && stage) {
+      formspreePayload.stage = stage;
+    }
     if (source === "programs") {
       // Organization type, "What are you planning?" and "About how many
       // founders?" from the Programs page form.
@@ -216,7 +312,7 @@ export async function POST(request: Request) {
       const resend = new Resend(resendApiKey);
       const tmpl =
         role === "founder"
-          ? founderEmail(fullName)
+          ? founderConfirmationEmail(fullName)
           : role === "capital_provider"
             ? capitalEmail(fullName)
             : operatorEmail(fullName);
