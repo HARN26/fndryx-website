@@ -18,8 +18,7 @@ export default function Join() {
           </h2>
           <p className="mt-5 max-w-[420px]">
             FNDRYx opens through partner programs and events. Tell us who you
-            are. Founders hear from us when a partner program or event opens.
-            Programs and investors hear from Patrick or Kevin.
+            are. Programs and investors hear from Patrick or Kevin.
           </p>
           <FounderLinks />
         </div>
