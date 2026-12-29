@@ -1,0 +1,38 @@
+# The founder page
+
+fndryx.io/founders. The visible text is the approved copy, word for word. The home page, the Programs page and the Summit page send founders here. The sign-up form at the bottom is the site's existing form, set to founders only.
+
+## Settings
+
+| Setting | What it does | When it is empty |
+|---|---|---|
+| `SUMMIT_TICKET_LINK` | The ticket page's full address, starting `https://`. The same setting as the Summit page. The "Reserve now" button opens it in a new tab. | The Summit section is left off the page. |
+| `SUMMIT_SALES_CLOSED` | `on` takes the Summit section off this page. The same setting as the Summit page. | Off: the section shows, as long as the ticket link is set. |
+| `FOUNDERS_WHO_SEES_WORDING` | The answer to "Who sees my answers?", exactly as it should read. | Placeholder (below). |
+| `FOUNDERS_ELIGIBILITY_WORDING` | The small line under the cost sentence at the top of the page, exactly as it should read. | Placeholder (below). |
+
+A ticket link that is not a full `https://` address, or that contains a square bracket, counts as empty. There is no date logic: after the Summit, turn `SUMMIT_SALES_CLOSED` on.
+
+## Placeholders
+
+While a wording setting is empty, its item is a placeholder. A value that holds a square bracket, "placeholder" or "wording to come" counts as empty.
+
+- **Live site:** the item is left off the page. For "Who sees my answers?", the question and its answer both go, and the other questions close up.
+- **Previews:** the drafted text shows, with a note saying it is a placeholder.
+
+Each live build prints one line in the build log that names every item still hidden, for example `placeholders hidden: founders-who-sees, founders-eligibility`, or `placeholders hidden: none`.
+
+| Short name | Item | Setting |
+|---|---|---|
+| `founders-who-sees` | "Who sees my answers?" with its answer | `FOUNDERS_WHO_SEES_WORDING` |
+| `founders-eligibility` | The eligibility line at the top | `FOUNDERS_ELIGIBILITY_WORDING` |
+
+## Changing a setting
+
+1. Vercel → project `fndryx-website-brpv` → Settings → Environment Variables.
+2. Add or edit the setting by the name above. Choose Production for the live site, Preview for preview links. The two are separate.
+3. Deployments → the newest one of that kind → ⋯ → Redeploy, with "Use existing Build Cache" unchecked. Nothing changes until this finishes.
+
+## For developers
+
+The page is `src/app/founders/page.tsx` with `src/components/founders/Sections.tsx`. The Summit settings are read in `src/lib/founders.ts`. The placeholders are listed in `src/lib/founder-placeholders.ts`, and `next.config.ts` decides each one's mode once per build. `node --test tests/founders/placeholders.test.mjs` builds the site three ways and checks each.

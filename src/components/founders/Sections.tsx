@@ -1,6 +1,7 @@
 import Link from "next/link";
 import JoinForm from "@/components/JoinForm";
 import LineItems from "@/components/programs/LineItems";
+import { builtPlaceholder } from "@/lib/founder-placeholders";
 
 // The "For founders" page. The visible text is the approved copy, word for
 // word: change it only from the approved copy. The headings are the copy's
@@ -12,6 +13,32 @@ import LineItems from "@/components/programs/LineItems";
 const h2 =
   "font-display text-[clamp(1.75rem,7vw,2.125rem)] font-bold leading-[1.1] tracking-[-0.015em] text-steel-100";
 const section = "wrap py-16 md:py-20";
+
+// Two items wait for their final wording (src/lib/founder-placeholders.ts).
+// Live site: left off the page. Previews: the drafted text below, marked as
+// a placeholder. Final wording set: that wording, on both.
+const ELIGIBILITY = builtPlaceholder(
+  process.env.FNDRYX_FOUNDERS_ELIGIBILITY_MODE,
+  process.env.FNDRYX_FOUNDERS_ELIGIBILITY_WORDING,
+);
+const WHO_SEES = builtPlaceholder(
+  process.env.FNDRYX_FOUNDERS_WHO_SEES_MODE,
+  process.env.FNDRYX_FOUNDERS_WHO_SEES_WORDING,
+);
+const ELIGIBILITY_DRAFT =
+  "For early-stage founders in the United States, 18 or over.";
+const WHO_SEES_DRAFT =
+  "Your report goes to you. FNDRYx may review a report before it is released, and the FNDRYx team reads yours after that only if you choose to share your record. Programs, event hosts and partners receive aggregate results, never your report.";
+const PLACEHOLDER_NOTE =
+  "[Placeholder: preview only. Hidden on the live site until the final wording is set.]";
+
+function PlaceholderNote() {
+  return (
+    <span className="mt-1 block text-xs text-steel-400">
+      {PLACEHOLDER_NOTE}
+    </span>
+  );
+}
 
 export function Hero() {
   return (
@@ -38,9 +65,14 @@ export function Hero() {
           There is no charge to founders for the assessment, the report or
           check-ins.
         </p>
-        <p className="mt-2 max-w-[660px] text-sm text-steel-400">
-          For early-stage founders in the United States, 18 or over.
-        </p>
+        {ELIGIBILITY.mode !== "hidden" && (
+          <p className="mt-2 max-w-[660px] text-sm text-steel-400">
+            {ELIGIBILITY.mode === "final"
+              ? ELIGIBILITY.wording
+              : ELIGIBILITY_DRAFT}
+            {ELIGIBILITY.mode === "placeholder" && <PlaceholderNote />}
+          </p>
+        )}
       </div>
     </section>
   );
@@ -175,7 +207,9 @@ export function Summit({ ticketLink }: { ticketLink: string }) {
   );
 }
 
-const QUESTIONS = [
+type Question = { q: string; a: string; placeholder?: boolean };
+
+const QUESTIONS: Question[] = [
   {
     q: "What does it cost?",
     a: "There is no charge to founders for the assessment, the report or check-ins.",
@@ -184,10 +218,15 @@ const QUESTIONS = [
     q: "Is this a score or a rating?",
     a: "No. It is a report on what is in place and what to work on next. FNDRYx does not publish a score, a rank or a label on any founder.",
   },
-  {
-    q: "Who sees my answers?",
-    a: "Your report goes to you. FNDRYx may review a report before it is released, and the FNDRYx team reads yours after that only if you choose to share your record. Programs, event hosts and partners receive aggregate results, never your report.",
-  },
+  ...(WHO_SEES.mode === "hidden"
+    ? []
+    : [
+        {
+          q: "Who sees my answers?",
+          a: WHO_SEES.mode === "final" ? WHO_SEES.wording : WHO_SEES_DRAFT,
+          placeholder: WHO_SEES.mode === "placeholder",
+        },
+      ]),
   {
     q: "Will this get me funded?",
     a: "No. Taking the assessment is not an application for capital, and FNDRYx makes no promise about funding.",
@@ -198,7 +237,9 @@ const QUESTIONS = [
   },
 ];
 
-// Every answer already open: question in bold, answer under it.
+// Every answer already open: question in bold, answer under it. On the live
+// site "Who sees my answers?" is left out until its wording is final, and the
+// others close up.
 export function Questions() {
   return (
     <section id="questions">
@@ -210,7 +251,10 @@ export function Questions() {
               <dt className="mb-2 font-display text-[19px] font-bold text-steel-100">
                 {item.q}
               </dt>
-              <dd className="text-base text-steel-200">{item.a}</dd>
+              <dd className="text-base text-steel-200">
+                {item.a}
+                {item.placeholder && <PlaceholderNote />}
+              </dd>
             </div>
           ))}
         </dl>

@@ -1,4 +1,9 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import {
+  FOUNDER_PLACEHOLDERS,
+  placeholderMode,
+} from "./src/lib/founder-placeholders";
 
 const nextConfig: NextConfig = {
   async redirects() {
@@ -19,4 +24,41 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Placeholder wording must never reach the live site (see
+// src/lib/founder-placeholders.ts). Each placeholder's mode is decided here,
+// once per build, and built into the page. Vercel builds the live site with
+// VERCEL_ENV=production.
+export default function config(phase: string): NextConfig {
+  const live = process.env.VERCEL_ENV === "production";
+  const env: Record<string, string> = {};
+  const hidden: string[] = [];
+  for (const item of Object.values(FOUNDER_PLACEHOLDERS)) {
+    const wording = (process.env[item.setting] ?? "").trim();
+    const mode = placeholderMode({ live, wording });
+    if (mode === "hidden") hidden.push(item.name);
+    env[`${item.built}_MODE`] = mode;
+    env[`${item.built}_WORDING`] = mode === "final" ? wording : "";
+  }
+
+  // One line for the launch check, printed once per build (Next.js loads this
+  // file more than once). Short names only, never the wording.
+  if (
+    phase === PHASE_PRODUCTION_BUILD &&
+    live &&
+    !process.env.FNDRYX_PLACEHOLDERS_LOGGED
+  ) {
+    process.env.FNDRYX_PLACEHOLDERS_LOGGED = "1";
+    console.log(
+      `placeholders hidden: ${hidden.length ? hidden.join(", ") : "none"}`,
+    );
+  }
+
+  return {
+    ...nextConfig,
+    // Test runs only: build into a separate folder.
+    ...(process.env.FNDRYX_TEST_DIST_DIR
+      ? { distDir: process.env.FNDRYX_TEST_DIST_DIR }
+      : {}),
+    env,
+  };
+}
