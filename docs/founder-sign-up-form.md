@@ -19,7 +19,7 @@ Set these in Vercel: project `fndryx-website-brpv` → Settings → Environment 
 
 A wording counts as empty if it is blank, or contains a square bracket, "placeholder" or "wording to come".
 
-The new founder sign-up is the new questions and the new confirmation, on the page and by e-mail. They switch together.
+The new founder sign-up is the new questions, the new confirmation (on the page and by e-mail) and the removal of the line "Founders hear from us when a partner program or event opens." beside the home page form. They switch together.
 
 - **Live site:** while any one of the four wordings is empty, the new sign-up stays off. Founders see, send and receive exactly what they had before: today's form and today's confirmation.
 - **Previews:** the new sign-up always shows. An empty form wording reads "Wording to come". An empty e-mail wording is marked as a placeholder on the confirmation, and the e-mail opens with a placeholder line.

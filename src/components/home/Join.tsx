@@ -3,10 +3,12 @@ import FounderLinks from "@/components/FounderLinks";
 import { FOUNDER_PAGE_ON } from "@/lib/founder-page-switch";
 import JoinForm from "@/components/JoinForm";
 
-// Get on the list (Dec 2026 launch design): the text, the button to the
-// founder page and the two founder links, with the form beside them (below
-// them on phones). The form is for programs and investors: founders sign up
-// on /founders.
+// Get on the list (Dec 2026 launch design): the text and the two founder
+// links, with the form beside them (below them on phones). It follows the new
+// founder sign-up (src/lib/founder-page-switch.ts, the same switch as the
+// founder page): while it is off, everything here reads exactly as today; once
+// it is on, the text loses its founder sentences, a "For founders" button
+// leads to /founders, and the form is for programs and investors only.
 export default function Join() {
   return (
     <section id="join" aria-labelledby="join-heading" className="relative">
@@ -34,10 +36,11 @@ export default function Join() {
               </Link>
             </>
           ) : (
-            // Today's text, while the founder page is not published.
+            // Today's text, exactly, while the new sign-up is off.
             <p className="mt-5 max-w-[420px]">
               FNDRYx opens through partner programs and events. Tell us who you
-              are. Programs and investors hear from Patrick or Kevin.
+              are. Founders hear from us when a partner program or event opens.
+              Programs and investors hear from Patrick or Kevin.
             </p>
           )}
           <FounderLinks />
