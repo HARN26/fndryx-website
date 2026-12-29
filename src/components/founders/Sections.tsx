@@ -155,20 +155,6 @@ export function Steps() {
   );
 }
 
-export function RunBefore() {
-  return (
-    <section className="bg-steel-950">
-      <div className={section}>
-        <h2 className={h2}>It has run before</h2>
-        <p className="mt-5 max-w-[660px] text-lg">
-          In December 2026, 58 founders completed the FNDRYx assessment for the
-          Midwest House Summit in Grand Rapids.
-        </p>
-      </div>
-    </section>
-  );
-}
-
 // Shown only when the ticket link is set and sales-closed is off
 // (src/lib/founders.ts). Otherwise the whole section is left off the page.
 export function Summit({ ticketLink }: { ticketLink: string }) {
@@ -176,7 +162,7 @@ export function Summit({ ticketLink }: { ticketLink: string }) {
     <section
       id="summit"
       aria-labelledby="summit-heading"
-      className="border-t border-steel-800 bg-steel-950"
+      className="bg-steel-950"
     >
       <div className={section}>
         <p className="section-label mb-3.5">Work on it together</p>
@@ -240,9 +226,14 @@ const QUESTIONS: Question[] = [
 // Every answer already open: question in bold, answer under it. On the live
 // site "Who sees my answers?" is left out until its wording is final, and the
 // others close up.
-export function Questions() {
+// The bands alternate down the page. How it works is on the page colour, so
+// the next section takes the darker band: the Summit section when it shows,
+// otherwise Questions. Sign up then takes the other one.
+const band = (dark: boolean) => (dark ? "bg-steel-950" : undefined);
+
+export function Questions({ dark }: { dark: boolean }) {
   return (
-    <section id="questions">
+    <section id="questions" className={band(dark)}>
       <div className={section}>
         <h2 className={h2}>Questions</h2>
         <dl className="mt-9 max-w-[760px] border-b border-steel-700">
@@ -265,12 +256,12 @@ export function Questions() {
 
 // The sign-up form. Its questions belong to the form (src/components/JoinForm.tsx);
 // this page places it, founder-only.
-export function SignUp() {
+export function SignUp({ dark }: { dark: boolean }) {
   return (
     <section
       id="sign-up"
       aria-labelledby="sign-up-heading"
-      className="bg-steel-950"
+      className={band(dark)}
     >
       <div className={section}>
         <h2 id="sign-up-heading" className={h2}>

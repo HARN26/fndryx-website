@@ -6,7 +6,6 @@ import MotionRoot, { type Sequence } from "@/components/MotionRoot";
 import {
   Hero,
   Questions,
-  RunBefore,
   SignUp,
   Steps,
   Summit,
@@ -56,10 +55,9 @@ export default function FoundersPage() {
         <Hero />
         <WhatYouGet />
         <Steps />
-        <RunBefore />
         {showSummit && ticketLink && <Summit ticketLink={ticketLink} />}
-        <Questions />
-        <SignUp />
+        <Questions dark={!showSummit} />
+        <SignUp dark={showSummit} />
       </main>
       <Footer />
     </MotionRoot>
