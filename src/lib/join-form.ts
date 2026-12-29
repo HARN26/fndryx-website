@@ -24,8 +24,57 @@ export const FOUNDER_STAGES = [
   "Over $1M in annual revenue",
 ];
 
+// The new founder questions (Jan 2027) replace "Company stage" once their
+// wording is final. Decided once per build in next.config.ts, so the form and
+// the API route always agree. Saved as written.
+export const NEW_FOUNDER_QUESTIONS =
+  process.env.FNDRYX_FOUNDER_QUESTIONS === "on";
+
+export const NEAREST_CITIES = [
+  "Cincinnati",
+  "Dayton",
+  "Columbus",
+  "Indianapolis",
+  "Louisville",
+  "Lexington",
+  "Elsewhere in the United States",
+];
+
+export const COMPANY_STAGES = [
+  "An idea",
+  "Building the product",
+  "First customers",
+  "Growing revenue",
+];
+
+export const HEARD_FROM = [
+  "A founder",
+  "Kevin or Patrick",
+  "Midwest House",
+  "A program, accelerator or university",
+  "LinkedIn",
+  "An event",
+  "Somewhere else",
+];
+
+// Exactly five digits. Kept as text, so a first 0 stays.
+export const isZip = (value: unknown): value is string =>
+  typeof value === "string" && /^[0-9]{5}$/.test(value);
+
+// What a ticked box saves.
+export const TICKED = "true";
+
+// The channel tag from a link, e.g. ?src=linkedin-kevin. Letters, digits and
+// hyphens only, 40 characters at most; anything else is dropped. Never put
+// anything about a person in a link.
+export function cleanSrcTag(value: unknown): string {
+  return typeof value === "string" && /^[A-Za-z0-9-]{1,40}$/.test(value)
+    ? value
+    : "";
+}
+
 // Which page an entry came from. Saved with the entry.
-export type Source = "home" | "programs";
+export type Source = "home" | "programs" | "founders";
 
 // Programs page form (Dec 2026). Values are saved with the entry; labels are
 // what the visitor sees. Entries from before Dec 2026 keep their old values.
@@ -58,6 +107,12 @@ export type JoinFields = {
   operatorType?: unknown;
   planning?: unknown;
   founderCount?: unknown;
+  age18?: unknown;
+  usBased?: unknown;
+  nearestCity?: unknown;
+  zip?: unknown;
+  companyStage?: unknown;
+  heardFrom?: unknown;
 };
 
 export type JoinField =
@@ -68,7 +123,13 @@ export type JoinField =
   | "stage"
   | "operatorType"
   | "planning"
-  | "founderCount";
+  | "founderCount"
+  | "age18"
+  | "usBased"
+  | "nearestCity"
+  | "zip"
+  | "companyStage"
+  | "heardFrom";
 
 export type JoinValidation =
   | { ok: true }
@@ -83,7 +144,10 @@ const filled = (v: unknown): v is string =>
 // Returns the first problem, in the order the fields appear on the page.
 // Messages are shown to visitors, so they stay plain. The Programs page does
 // not use the word "your", so its messages don't either.
-export function validateJoin(data: JoinFields): JoinValidation {
+export function validateJoin(
+  data: JoinFields,
+  newFounderQuestions = NEW_FOUNDER_QUESTIONS,
+): JoinValidation {
   const programs = data.source === "programs";
   if (!filled(data.role) || !VALID_ROLES.has(data.role)) {
     return { ok: false, field: "role", message: GENERIC_ERROR };
@@ -113,7 +177,41 @@ export function validateJoin(data: JoinFields): JoinValidation {
         : "Please enter your company or organization.",
     };
   }
-  if (data.role === "founder") {
+  // The founder page's form takes founders only.
+  if (data.source === "founders" && data.role !== "founder") {
+    return { ok: false, field: "role", message: GENERIC_ERROR };
+  }
+  if (data.role === "founder" && newFounderQuestions) {
+    for (const field of ["age18", "usBased"] as const) {
+      if (data[field] !== TICKED) {
+        return {
+          ok: false,
+          field,
+          message:
+            "FNDRYx is open to founders aged 18 or over in the United States for now.",
+        };
+      }
+    }
+    const pickOne = [
+      ["nearestCity", NEAREST_CITIES],
+      ["companyStage", COMPANY_STAGES],
+      ["heardFrom", HEARD_FROM],
+    ] as const;
+    for (const [field, choices] of pickOne) {
+      const value = data[field];
+      if (!filled(value) || !choices.includes(value)) {
+        return { ok: false, field, message: "Please choose one." };
+      }
+      // The ZIP code comes straight after "Nearest city" on the page.
+      if (field === "nearestCity" && !isZip(data.zip)) {
+        return {
+          ok: false,
+          field: "zip",
+          message: "Enter a five-digit ZIP code.",
+        };
+      }
+    }
+  } else if (data.role === "founder") {
     if (!filled(data.stage) || !FOUNDER_STAGES.includes(data.stage)) {
       return {
         ok: false,

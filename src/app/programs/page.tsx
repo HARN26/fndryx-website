@@ -10,6 +10,7 @@ import {
   Ways,
   WhatYouGet,
 } from "@/components/programs/Sections";
+import { FOR_FOUNDERS_HREF } from "@/lib/founder-page-switch";
 import { baseOpenGraph } from "@/lib/shared-metadata";
 
 export const metadata: Metadata = {
@@ -32,11 +33,11 @@ const NAV_LINKS = [
   { href: "#get", label: "What you get" },
   { href: "#ways", label: "Ways to work with us" },
   { href: "#steps", label: "How it works" },
-  { href: "/", label: "For founders" },
+  { href: FOR_FOUNDERS_HREF, label: "For founders" },
 ];
 const NAV_CTA = { href: "#talk", label: "Contact FNDRYx" };
 const FOOTER_LINKS = [
-  { href: "/", label: "For founders" },
+  { href: FOR_FOUNDERS_HREF, label: "For founders" },
   { href: "#steps", label: "How it works" },
 ];
 
