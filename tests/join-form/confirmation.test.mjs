@@ -12,6 +12,9 @@
 //      today's form, page and e-mail, exactly.
 //   5. Live site, all four set: the new form, page, subject and wording.
 //
+// The text beside the form keeps today's founder line while the new sign-up
+// is off (cases 2 to 4) and loses it once it is on (cases 1 and 5).
+//
 // Each live build's log line is checked word for word. In every build,
 // program and investor entries show and get their confirmation as before.
 //
@@ -42,6 +45,10 @@ const PREVIEW_NOTE =
   "[Placeholder: preview only. The live site keeps today’s confirmation until the e-mail wording is final.]";
 const EMAIL_PLACEHOLDER_LINE = "[PLACEHOLDER: the wording of this e-mail is not final.]";
 const MADE_UP_WORDING = "Made-up final wording for this test only.";
+const JOIN_TEXT_TODAY =
+  "FNDRYx opens through partner programs and events. Tell us who you are. Founders hear from us when a partner program or event opens. Programs and investors hear from Patrick or Kevin.";
+const JOIN_TEXT_NEW =
+  "FNDRYx opens through partner programs and events. Tell us who you are. Programs and investors hear from Patrick or Kevin.";
 const OTHER_HEADING = "Thanks for reaching out.";
 const OTHER_MESSAGE = "We’ll reply personally within two business days.";
 const OTHER_SUBJECT = "Your FNDRYx inquiry";
@@ -183,6 +190,7 @@ async function startStandIn() {
 async function signUp(browser, site, role) {
   const page = await browser.newPage();
   await page.goto(`${site.base}/#join`);
+  const joinText = (await page.locator("#join h2 + p").innerText()).replace(/\s+/g, " ").trim();
   const form = page.locator("form").filter({ has: page.locator("#nm") });
   await form.locator("#role").selectOption(role);
   await form.locator("#nm").fill("Test Person");
@@ -207,7 +215,7 @@ async function signUp(browser, site, role) {
   const heading = (await panel.locator("h3").textContent()).trim();
   const paragraphs = (await panel.locator("p").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
   await page.close();
-  return { heading, paragraphs, newForm };
+  return { heading, paragraphs, newForm, joinText };
 }
 
 describe("join form confirmation", () => {
@@ -255,6 +263,9 @@ describe("join form confirmation", () => {
       try {
         const founder = await signUp(browser, site, "founder");
         assert.equal(founder.newForm, c.newForm, "new founder questions shown");
+        // The text beside the form: today's while the new sign-up is off,
+        // without the founder line once it is on.
+        assert.equal(founder.joinText, c.newForm ? JOIN_TEXT_NEW : JOIN_TEXT_TODAY);
         assert.equal(founder.heading, c.founder.heading);
         assert.deepEqual(founder.paragraphs, c.founder.paragraphs);
         if (c.founder.heading === NEW_HEADING) {
