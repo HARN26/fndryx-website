@@ -23,10 +23,10 @@ export default function Hero() {
           </p>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
             <Link
-              href="#join"
+              href="/founders"
               className="btn-primary w-full px-[22px] py-[13px] sm:w-auto"
             >
-              Join the founder list
+              For founders
             </Link>
             <Link href="#how" className="lnk">
               See how it works
@@ -36,7 +36,7 @@ export default function Hero() {
             <span className="mr-1.5 w-full text-[11px] font-bold tracking-[0.16em] text-steel-400 min-[420px]:w-auto">
               WHO ARE YOU?
             </span>
-            <Link href="#join" data-role="founder" className={chipClass}>
+            <Link href="/founders" className={chipClass}>
               Founder
             </Link>
             <Link href="/programs" className={chipClass}>

@@ -41,7 +41,7 @@ const CARDS = [
     label: "YOUR OWN REPORT",
     title: "Founders",
     body: "Your own report and, with consent, a record you build over time.",
-    link: { href: "#join", text: "Join the founder list", role: "founder" },
+    link: { href: "/founders", text: "See how it works for founders" },
   },
   {
     label: "AGGREGATE",

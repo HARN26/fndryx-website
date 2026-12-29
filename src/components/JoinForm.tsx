@@ -13,7 +13,6 @@ import {
   OPERATOR_TYPES,
   PLANNING_OPTIONS,
   ROLE_OPTIONS,
-  VALID_ROLES,
   validateJoin,
   type JoinField,
   type Role,
@@ -23,8 +22,8 @@ import {
 // The form panel (Dec 2026 launch design). It posts to /api/founder-forge,
 // which saves the entry to Formspree and sends the confirmation email.
 //
-// Home page: a role switch. Founder shows "Company stage" and the button
-// "Join the founder list"; Program, university, event or region shows
+// Home page: a role switch for programs and investors only (founders sign
+// up on /founders). Program, university, event or region shows
 // "Contact FNDRYx"; Investor shows "Stay in touch".
 //
 // Founder page: no role switch (every entry is saved as the role "founder"),
@@ -108,13 +107,19 @@ function getUrlRole(): Role | null {
   if (!match) return null;
   try {
     const candidate = decodeURIComponent(match[1]);
-    return VALID_ROLES.has(candidate) ? (candidate as Role) : null;
+    return HOME_ROLES.has(candidate) ? (candidate as Role) : null;
   } catch {
     return null;
   }
 }
 
 const getServerUrlRole = (): Role | null => null;
+
+// The roles the home page's switch offers. Founders sign up on /founders.
+const HOME_ROLE_OPTIONS = ROLE_OPTIONS.filter((r) => r.value !== "founder");
+const HOME_ROLES: ReadonlySet<string> = new Set(
+  HOME_ROLE_OPTIONS.map((r) => r.value),
+);
 
 export default function JoinForm({ source }: { source: Source }) {
   const programs = source === "programs";
@@ -129,7 +134,7 @@ export default function JoinForm({ source }: { source: Source }) {
     ? "operator"
     : foundersOnly
       ? "founder"
-      : (chosenRole ?? urlRole ?? "founder");
+      : (chosenRole ?? urlRole ?? "operator");
   const [formData, setFormData] = useState<FormData>(initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRole, setSubmittedRole] = useState<Role | null>(null);
@@ -142,7 +147,7 @@ export default function JoinForm({ source }: { source: Source }) {
     const onClick = (e: MouseEvent) => {
       const el = (e.target as HTMLElement | null)?.closest?.("[data-role]");
       const next = el?.getAttribute("data-role");
-      if (next && VALID_ROLES.has(next)) {
+      if (next && HOME_ROLES.has(next)) {
         setChosenRole(next as Role);
         setSubmittedRole(null);
       }
@@ -267,7 +272,7 @@ export default function JoinForm({ source }: { source: Source }) {
             onChange={(e) => changeRole(e.target.value as Role)}
             className="mx-in"
           >
-            {ROLE_OPTIONS.map((r) => (
+            {HOME_ROLE_OPTIONS.map((r) => (
               <option key={r.value} value={r.value}>
                 {r.label}
               </option>
