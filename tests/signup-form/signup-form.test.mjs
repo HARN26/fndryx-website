@@ -283,6 +283,46 @@ describe("the built site", () => {
     assert.deepEqual(standIn.got, { live: [], test: [], emails: [] });
   });
 
+  for (const phone of [true, false]) {
+    test(`the tick-box message, ${phone ? "phone" : "desktop"}: at the boxes, in view, in a colour that stands out, every time`, async () => {
+      const { page, form, close } = await openForm("liveFinal", { phone });
+      // Short enough that the boxes and the button cannot both be on screen.
+      await page.setViewportSize({ width: phone ? 375 : 1280, height: 420 });
+      await fill(form, { ticks: ["#ag"] });
+      const alert = form.locator("#ticks").getByRole("alert");
+      for (const attempt of [1, 2]) {
+        await form.locator("button").scrollIntoViewIfNeeded();
+        if (attempt === 2) {
+          await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+          await page.waitForFunction(() => document.querySelector("#ticks").getBoundingClientRect().bottom < 0);
+          // Sent from the keyboard, so nothing but the form moves the page.
+          await form.evaluate((f) => f.requestSubmit());
+        } else await send(form);
+        await alert.waitFor();
+        assert.equal(await alert.innerText(), UNTICKED);
+        await page.waitForFunction(() => {
+          const onScreen = (id) => {
+            const r = document.querySelector(id).getBoundingClientRect();
+            return r.top >= 0 && r.bottom <= window.innerHeight;
+          };
+          return ["#ticks", "#ticks [role=alert]", "#ag", "#us"].every(onScreen);
+        }, null, { timeout: 5000 });
+      }
+      assert.equal(await form.getByRole("alert").count(), 1, "not under the button as well");
+      const colour = (l) => l.evaluate((el) => getComputedStyle(el).color);
+      assert.notEqual(await colour(alert), await colour(form.locator("label[for=us]")));
+      assert.equal(await form.locator("#us").evaluate((el) => el === document.activeElement), true);
+
+      // Ticking the box clears the message, and the entry can then be sent.
+      await form.locator("#us").check();
+      assert.equal(await form.getByRole("alert").count(), 0);
+      await send(form);
+      await form.waitFor({ state: "detached" });
+      assert.equal(standIn.got.live.length, 1);
+      await close();
+    });
+  }
+
   test("a bad link tag saves none", async () => {
     const { form, close } = await openForm("liveFinal", { path: "/?src=name%40example.com" });
     await fill(form);
