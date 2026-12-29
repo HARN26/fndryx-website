@@ -2,22 +2,33 @@
 
 import {
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type FormEvent,
 } from "react";
 import Link from "next/link";
 import {
+  COMPANY_STAGES,
   FOUNDER_STAGES,
   GENERIC_ERROR,
+  HEARD_FROM,
+  NEAREST_CITIES,
+  NEW_FOUNDER_QUESTIONS,
   OPERATOR_TYPES,
   PLANNING_OPTIONS,
   ROLE_OPTIONS,
+  TICKED,
+  cleanSrcTag,
   validateJoin,
   type JoinField,
   type Role,
   type Source,
 } from "@/lib/join-form";
+import {
+  FOUNDER_CONFIRMATION_HEADING,
+  FOUNDER_CONFIRMATION_SENTENCES,
+} from "@/lib/founder-confirmation";
 
 // The form panel (Dec 2026 launch design). It posts to /api/founder-forge,
 // which saves the entry to Formspree and sends the confirmation email.
@@ -28,6 +39,10 @@ import {
 //
 // Founder page: no role switch (every entry is saved as the role "founder"),
 // with the founder questions.
+//
+// The new founder questions (Jan 2027) replace "Company stage" and bring their
+// own labels, button and lines under it, for founders only. They show once
+// their wording is final: docs/founder-sign-up-form.md.
 //
 // Programs page: no role switch (every entry is saved as the role
 // "operator"). Organization type, "What are you planning?" and the optional
@@ -41,6 +56,11 @@ type FormData = {
   operatorType: string;
   planning: string;
   founderCount: string;
+  age18: string;
+  usBased: string;
+  nearestCity: string;
+  companyStage: string;
+  heardFrom: string;
 };
 
 const initialData: FormData = {
@@ -51,6 +71,11 @@ const initialData: FormData = {
   operatorType: "",
   planning: "",
   founderCount: "",
+  age18: "",
+  usBased: "",
+  nearestCity: "",
+  companyStage: "",
+  heardFrom: "",
 };
 
 const SUBMIT_LABEL: Record<Role, string> = {
@@ -74,6 +99,18 @@ const SUCCESS: Record<Role, { heading: string; message: string }> = {
   },
 };
 
+// The new founder confirmation (src/lib/founder-confirmation.ts). The mode is
+// built in by next.config.ts, the same one the e-mail route uses; anything
+// other than "final" or "placeholder" keeps today's confirmation above.
+const FOUNDER_MODE = process.env.FNDRYX_FOUNDER_CONFIRMATION;
+if (FOUNDER_MODE === "final" || FOUNDER_MODE === "placeholder") {
+  SUCCESS.founder = {
+    heading: FOUNDER_CONFIRMATION_HEADING,
+    message: FOUNDER_CONFIRMATION_SENTENCES.join(" "),
+  };
+}
+const SHOW_PLACEHOLDER_NOTE = FOUNDER_MODE === "placeholder";
+
 const FIELD_IDS: Record<JoinField, string> = {
   role: "role",
   fullName: "nm",
@@ -83,9 +120,42 @@ const FIELD_IDS: Record<JoinField, string> = {
   operatorType: "ot",
   planning: "pl",
   founderCount: "hm",
+  age18: "ag",
+  usBased: "us",
+  nearestCity: "nc",
+  companyStage: "cs",
+  heardFrom: "hf",
 };
 
+// Built in from the settings (next.config.ts).
+const TICK_BOXES = [
+  { field: "age18", wording: process.env.FNDRYX_FOUNDER_AGE_WORDING },
+  { field: "usBased", wording: process.env.FNDRYX_FOUNDER_US_WORDING },
+] as const;
+const FOUNDER_PRIVACY_WORDING =
+  process.env.FNDRYX_FOUNDER_PRIVACY_WORDING ?? "";
+
+const PICK_ONE = [
+  { field: "nearestCity", label: "Nearest city", choices: NEAREST_CITIES },
+  {
+    field: "companyStage",
+    label: "Where is the company today?",
+    choices: COMPANY_STAGES,
+  },
+  {
+    field: "heardFrom",
+    label: "How did you hear about FNDRYx?",
+    choices: HEARD_FROM,
+  },
+] as const;
+
+const PRIVACY_LINK_TEXT = "Privacy Policy";
+
 const ERROR_ID = "join-error";
+const TICK_GROUP_ID = "ticks";
+
+const isTickBox = (field: JoinField | null) =>
+  field === "age18" || field === "usBased";
 
 const labelClass = "text-[13px] font-bold text-steel-200";
 
@@ -121,6 +191,37 @@ const HOME_ROLES: ReadonlySet<string> = new Set(
   HOME_ROLE_OPTIONS.map((r) => r.value),
 );
 
+function PrivacyLink() {
+  return (
+    <Link
+      href="/privacy"
+      className="text-steel-100 underline underline-offset-2 hover:text-steel-300"
+    >
+      {PRIVACY_LINK_TEXT}
+    </Link>
+  );
+}
+
+// "Privacy Policy" in the wording becomes the link. If the wording does not
+// name it, the link follows the wording.
+function FounderPrivacyLine() {
+  const at = FOUNDER_PRIVACY_WORDING.indexOf(PRIVACY_LINK_TEXT);
+  if (at === -1) {
+    return (
+      <>
+        {FOUNDER_PRIVACY_WORDING} <PrivacyLink />
+      </>
+    );
+  }
+  return (
+    <>
+      {FOUNDER_PRIVACY_WORDING.slice(0, at)}
+      <PrivacyLink />
+      {FOUNDER_PRIVACY_WORDING.slice(at + PRIVACY_LINK_TEXT.length)}
+    </>
+  );
+}
+
 export default function JoinForm({ source }: { source: Source }) {
   const programs = source === "programs";
   const foundersOnly = source === "founders";
@@ -135,11 +236,21 @@ export default function JoinForm({ source }: { source: Source }) {
     : foundersOnly
       ? "founder"
       : (chosenRole ?? urlRole ?? "operator");
+  const newQuestions = role === "founder" && NEW_FOUNDER_QUESTIONS;
   const [formData, setFormData] = useState<FormData>(initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRole, setSubmittedRole] = useState<Role | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<JoinField | null>(null);
+
+  // The channel tag in the link (?src=), read as the form opens and kept even
+  // if a link on the page then changes the address.
+  const srcTag = useRef("");
+  useEffect(() => {
+    srcTag.current = cleanSrcTag(
+      new URLSearchParams(window.location.search).get("src"),
+    );
+  }, []);
 
   // Any link on the page marked data-role (the hero chips and the three
   // audience cards) also pre-selects the role.
@@ -176,6 +287,15 @@ export default function JoinForm({ source }: { source: Source }) {
     setError(message);
     setErrorField(field);
     if (field) document.getElementById(FIELD_IDS[field])?.focus();
+    // The tick boxes sit well above the button, so bring them and their
+    // message into view, once the message is on the page.
+    if (isTickBox(field)) {
+      requestAnimationFrame(() =>
+        document
+          .getElementById(TICK_GROUP_ID)
+          ?.scrollIntoView({ block: "center" }),
+      );
+    }
   };
 
   const fieldA11y = (field: JoinField) =>
@@ -194,7 +314,16 @@ export default function JoinForm({ source }: { source: Source }) {
       email: formData.email.trim(),
       company: formData.company.trim(),
     };
-    if (role === "founder") payload.stage = formData.stage;
+    if (newQuestions) {
+      payload.age18 = formData.age18;
+      payload.usBased = formData.usBased;
+      payload.nearestCity = formData.nearestCity;
+      payload.companyStage = formData.companyStage;
+      payload.heardFrom = formData.heardFrom;
+      if (srcTag.current) payload.srcTag = srcTag.current;
+    } else if (role === "founder") {
+      payload.stage = formData.stage;
+    }
     if (programs) {
       payload.operatorType = formData.operatorType;
       payload.planning = formData.planning;
@@ -255,6 +384,12 @@ export default function JoinForm({ source }: { source: Source }) {
           {SUCCESS[submittedRole].heading}
         </h3>
         <p className="mt-3 max-w-md">{SUCCESS[submittedRole].message}</p>
+        {submittedRole === "founder" && SHOW_PLACEHOLDER_NOTE && (
+          <p className="mt-3 max-w-md text-sm text-steel-400">
+            [Placeholder: preview only. The live site keeps today’s
+            confirmation until the e-mail wording is final.]
+          </p>
+        )}
       </div>
     );
   }
@@ -297,7 +432,7 @@ export default function JoinForm({ source }: { source: Source }) {
       />
 
       <label htmlFor="em" className={labelClass}>
-        Email
+        {newQuestions ? "E-mail" : "Email"}
       </label>
       <input
         id="em"
@@ -312,7 +447,7 @@ export default function JoinForm({ source }: { source: Source }) {
       />
 
       <label htmlFor="co" className={labelClass}>
-        Company or organization
+        {newQuestions ? "Company" : "Company or organization"}
       </label>
       <input
         id="co"
@@ -326,7 +461,73 @@ export default function JoinForm({ source }: { source: Source }) {
         {...fieldA11y("company")}
       />
 
-      {role === "founder" && (
+      {newQuestions && (
+        <div>
+          <div
+            id={TICK_GROUP_ID}
+            className={`mb-4 mt-1 flex flex-col gap-3 ${
+              isTickBox(errorField)
+                ? "rounded-lg border-2 border-fire-400 p-3.5"
+                : ""
+            }`}
+          >
+            {error && isTickBox(errorField) && (
+              <p
+                id={ERROR_ID}
+                role="alert"
+                className="text-base font-bold leading-snug text-fire-400"
+              >
+                {error}
+              </p>
+            )}
+            {TICK_BOXES.map(({ field, wording }) => (
+              <label
+                key={field}
+                htmlFor={FIELD_IDS[field]}
+                className="flex items-start gap-3 text-sm leading-normal text-steel-200"
+              >
+                <input
+                  id={FIELD_IDS[field]}
+                  type="checkbox"
+                  required
+                  checked={formData[field] === TICKED}
+                  onChange={(e) =>
+                    update(field, e.target.checked ? TICKED : "")
+                  }
+                  className="mt-0.5 size-[18px] shrink-0 accent-fire-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-steel-100"
+                  {...fieldA11y(field)}
+                />
+                <span>{wording}</span>
+              </label>
+            ))}
+          </div>
+
+          {PICK_ONE.map(({ field, label, choices }) => (
+            <div key={field}>
+              <label htmlFor={FIELD_IDS[field]} className={labelClass}>
+                {label}
+              </label>
+              <select
+                id={FIELD_IDS[field]}
+                required
+                value={formData[field]}
+                onChange={(e) => update(field, e.target.value)}
+                className="mx-in"
+                {...fieldA11y(field)}
+              >
+                <option value="">Select one</option>
+                {choices.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {role === "founder" && !newQuestions && (
         <div>
           <label htmlFor="st" className={labelClass}>
             Company stage
@@ -411,9 +612,13 @@ export default function JoinForm({ source }: { source: Source }) {
         disabled={isSubmitting}
         className="btn-primary w-full px-[22px] py-[13px] text-base"
       >
-        {isSubmitting ? "Sending..." : SUBMIT_LABEL[role]}
+        {isSubmitting
+          ? "Sending..."
+          : newQuestions
+            ? "Sign up"
+            : SUBMIT_LABEL[role]}
       </button>
-      {error && (
+      {error && !isTickBox(errorField) && (
         <p
           id={ERROR_ID}
           role="alert"
@@ -423,13 +628,16 @@ export default function JoinForm({ source }: { source: Source }) {
         </p>
       )}
       <p className="mt-3.5 text-center text-xs text-steel-400">
-        We use this to contact you about FNDRYx.{" "}
-        <Link
-          href="/privacy"
-          className="text-steel-100 underline underline-offset-2 hover:text-steel-300"
-        >
-          Privacy Policy
-        </Link>
+        {newQuestions ? (
+          <>
+            Your invitation arrives by e-mail within a day.{" "}
+            <FounderPrivacyLine />
+          </>
+        ) : (
+          <>
+            We use this to contact you about FNDRYx. <PrivacyLink />
+          </>
+        )}
       </p>
     </form>
   );

@@ -2,8 +2,10 @@
 // for its final wording, which is a setting in Vercel. Until a setting holds
 // final wording, its item is a placeholder:
 //
-//   - live site: hidden. The item is left off the page entirely.
-//   - previews: the drafted text shows, marked as a placeholder.
+//   - previews (Vercel preview builds): the drafted text shows, marked as a
+//     placeholder.
+//   - everywhere else, the live site included: hidden. The item is left off
+//     the page entirely.
 //
 // Once the setting holds final wording, the item shows that wording on both.
 // next.config.ts decides each item's mode once per build. To switch an item
@@ -61,10 +63,12 @@ export function builtPlaceholder(
   return { mode: "hidden", wording: "" };
 }
 
+// Only a Vercel preview shows the placeholder. Everywhere else, including
+// when Vercel does not say which copy of the site this is, it is hidden.
 export function placeholderMode(options: {
-  live: boolean;
+  preview: boolean;
   wording: string | undefined;
 }): PlaceholderMode {
   if (isWordingSet(options.wording)) return "final";
-  return options.live ? "hidden" : "placeholder";
+  return options.preview ? "placeholder" : "hidden";
 }

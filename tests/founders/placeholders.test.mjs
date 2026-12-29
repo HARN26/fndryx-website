@@ -4,8 +4,8 @@
 //      line are not on the page, nothing marked as a placeholder reaches the
 //      browser, and the build log says which items are hidden.
 //   2. Live build, made-up wording set: both show that wording, and the build
-//      log says "placeholders hidden: none".
-//   3. Preview build, wording not set: both show the drafted text, marked as
+//      log no longer names them.
+//   3. Preview build (VERCEL_ENV=preview), wording not set: both show the drafted text, marked as
 //      a placeholder.
 //
 // Every wording here is made up. Each case builds the site into its own
@@ -121,7 +121,10 @@ const CASES = [
     name: "live build, wording not set: both hidden, nothing marked as a placeholder",
     distDir: ".next-test-founders-hidden",
     extra: { VERCEL_ENV: "production" },
-    logLine: "placeholders hidden: founders-who-sees, founders-eligibility",
+    // The form's and the confirmation's wordings are not set here either, so
+    // the one line names theirs too.
+    logLine:
+      "placeholders hidden: age-tickbox, us-tickbox, privacy-line, founders-who-sees, founders-eligibility, confirmation-email",
     present: ["What does it cost?", "Will this get me funded?"],
     absent: [QUESTION, WHO_SEES_DRAFT, ELIGIBILITY_DRAFT],
     noPlaceholder: true,
@@ -134,7 +137,10 @@ const CASES = [
       FOUNDERS_WHO_SEES_WORDING: MADE_UP_WHO_SEES,
       FOUNDERS_ELIGIBILITY_WORDING: MADE_UP_ELIGIBILITY,
     },
-    logLine: "placeholders hidden: none",
+    // Only the founder page's two are set: the line names the others, never
+    // these two.
+    logLine:
+      "placeholders hidden: age-tickbox, us-tickbox, privacy-line, confirmation-email",
     present: [QUESTION, MADE_UP_WHO_SEES, MADE_UP_ELIGIBILITY],
     absent: [WHO_SEES_DRAFT, ELIGIBILITY_DRAFT],
     noPlaceholder: true,
@@ -142,7 +148,7 @@ const CASES = [
   {
     name: "preview build, wording not set: drafted text, marked as a placeholder",
     distDir: ".next-test-founders-preview",
-    extra: {},
+    extra: { VERCEL_ENV: "preview" },
     logLine: null,
     present: [
       QUESTION,

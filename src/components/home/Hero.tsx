@@ -18,8 +18,8 @@ export default function Hero() {
           </h1>
           <p className="mb-7 max-w-[520px] text-lg">
             Founders take a structured readiness assessment and get a report
-            built from their own answers. From January 2027, a short check-in
-            every 21 days builds a record that only time can create.
+            built from their own answers. A short check-in every 21 days
+            builds a record that only time can create.
           </p>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
             <Link

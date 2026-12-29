@@ -18,9 +18,9 @@ A ticket link that is not a full `https://` address, or that contains a square b
 While a wording setting is empty, its item is a placeholder. A value that holds a square bracket, "placeholder" or "wording to come" counts as empty.
 
 - **Live site:** the item is left off the page. For "Who sees my answers?", the question and its answer both go, and the other questions close up.
-- **Previews:** the drafted text shows, with a note saying it is a placeholder.
+- **Previews:** the drafted text shows, with a note saying it is a placeholder. Only a Vercel preview counts as one: a build that does not say which copy of the site it is treats the item as live, and hides it.
 
-Each live build prints one line in the build log that names every item still hidden, for example `placeholders hidden: founders-who-sees, founders-eligibility`, or `placeholders hidden: none`.
+Each live build prints one line in the build log that names every placeholder still hidden across the site: the sign-up form's, the confirmation's and these two. For example `placeholders hidden: founders-who-sees, founders-eligibility`, or `placeholders hidden: none` once everything is set.
 
 | Short name | Item | Setting |
 |---|---|---|
