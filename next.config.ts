@@ -86,7 +86,9 @@ export default function config(phase: string): NextConfig {
       `placeholders hidden: ${hidden.join(", ") || "none"} | ` +
         (missing.length === 0
           ? "new founder sign-up: ON"
-          : `new founder sign-up: OFF, missing ${missing.map((w) => w.setting).join(", ")}`),
+          : `new founder sign-up: OFF, missing ${missing.map((w) => w.setting).join(", ")}`) +
+        // The founder page follows the sign-up (src/lib/founder-page-switch.ts).
+        ` | founder page: ${on ? "PUBLISHED" : "NOT PUBLISHED"}`,
     );
   }
 
@@ -101,6 +103,8 @@ export default function config(phase: string): NextConfig {
       FNDRYX_FOUNDER_EMAIL_WORDING:
         confirmationMode === "final" ? confirmationWording : "",
       ...founderPage,
+      // The founder page and every link to it (src/lib/founder-page-switch.ts).
+      FNDRYX_FOUNDER_PAGE: on ? "on" : "off",
     },
   };
 }
