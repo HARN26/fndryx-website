@@ -137,6 +137,10 @@ const PICK_ONE = [
 const PRIVACY_LINK_TEXT = "Privacy Policy";
 
 const ERROR_ID = "join-error";
+const TICK_GROUP_ID = "ticks";
+
+const isTickBox = (field: JoinField | null) =>
+  field === "age18" || field === "usBased";
 
 const labelClass = "text-[13px] font-bold text-steel-200";
 
@@ -259,6 +263,15 @@ export default function JoinForm({ source }: { source: Source }) {
     setError(message);
     setErrorField(field);
     if (field) document.getElementById(FIELD_IDS[field])?.focus();
+    // The tick boxes sit well above the button, so bring them and their
+    // message into view, once the message is on the page.
+    if (isTickBox(field)) {
+      requestAnimationFrame(() =>
+        document
+          .getElementById(TICK_GROUP_ID)
+          ?.scrollIntoView({ block: "center" }),
+      );
+    }
   };
 
   const fieldA11y = (field: JoinField) =>
@@ -421,7 +434,23 @@ export default function JoinForm({ source }: { source: Source }) {
 
       {newQuestions && (
         <div>
-          <div className="mb-4 mt-1 flex flex-col gap-3">
+          <div
+            id={TICK_GROUP_ID}
+            className={`mb-4 mt-1 flex flex-col gap-3 ${
+              isTickBox(errorField)
+                ? "rounded-lg border-2 border-fire-400 p-3.5"
+                : ""
+            }`}
+          >
+            {error && isTickBox(errorField) && (
+              <p
+                id={ERROR_ID}
+                role="alert"
+                className="text-base font-bold leading-snug text-fire-400"
+              >
+                {error}
+              </p>
+            )}
             {TICK_BOXES.map(({ field, wording }) => (
               <label
                 key={field}
@@ -578,7 +607,7 @@ export default function JoinForm({ source }: { source: Source }) {
             ? "Sign up"
             : SUBMIT_LABEL[role]}
       </button>
-      {error && (
+      {error && !isTickBox(errorField) && (
         <p
           id={ERROR_ID}
           role="alert"
