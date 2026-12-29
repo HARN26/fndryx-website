@@ -29,13 +29,15 @@ import {
   FOUNDER_CONFIRMATION_HEADING,
   FOUNDER_CONFIRMATION_SENTENCES,
 } from "@/lib/founder-confirmation";
+import { FOUNDER_PAGE_ON } from "@/lib/founder-page-switch";
 
 // The form panel (Dec 2026 launch design). It posts to /api/founder-forge,
 // which saves the entry to Formspree and sends the confirmation email.
 //
-// Home page: a role switch for programs and investors only (founders sign
-// up on /founders). Program, university, event or region shows
-// "Contact FNDRYx"; Investor shows "Stay in touch".
+// Home page: a role switch. While the founder page is published, it offers
+// programs and investors only (founders sign up on /founders); while it is
+// not, it keeps today's Founder choice too. Program, university, event or
+// region shows "Contact FNDRYx"; Investor shows "Stay in touch".
 //
 // Founder page: no role switch (every entry is saved as the role "founder"),
 // with the founder questions.
@@ -185,8 +187,13 @@ function getUrlRole(): Role | null {
 
 const getServerUrlRole = (): Role | null => null;
 
-// The roles the home page's switch offers. Founders sign up on /founders.
-const HOME_ROLE_OPTIONS = ROLE_OPTIONS.filter((r) => r.value !== "founder");
+// The roles the home page's switch offers. While the founder page is
+// published, founders sign up there, so the home page offers programs and
+// investors only. While it is not, the home page keeps today's three roles,
+// Founder first (src/lib/founder-page-switch.ts).
+const HOME_ROLE_OPTIONS = FOUNDER_PAGE_ON
+  ? ROLE_OPTIONS.filter((r) => r.value !== "founder")
+  : ROLE_OPTIONS;
 const HOME_ROLES: ReadonlySet<string> = new Set(
   HOME_ROLE_OPTIONS.map((r) => r.value),
 );
@@ -235,7 +242,7 @@ export default function JoinForm({ source }: { source: Source }) {
     ? "operator"
     : foundersOnly
       ? "founder"
-      : (chosenRole ?? urlRole ?? "operator");
+      : (chosenRole ?? urlRole ?? (FOUNDER_PAGE_ON ? "operator" : "founder"));
   const newQuestions = role === "founder" && NEW_FOUNDER_QUESTIONS;
   const [formData, setFormData] = useState<FormData>(initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);

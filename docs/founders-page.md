@@ -2,6 +2,17 @@
 
 fndryx.io/founders. The visible text is the approved copy, word for word. The home page, the Programs page and the Summit page send founders here. The sign-up form at the bottom is the site's existing form, set to founders only.
 
+## When the page is published
+
+The founder page follows the new founder sign-up (the sign-up form's three wordings and the confirmation's e-mail wording, four settings in all).
+
+- **New sign-up ON** (all four set), **and on every preview:** the page is published, and the home page, the Programs page and the rest of the site link to it.
+- **New sign-up OFF on the live site** (any of the four missing): /founders answers "page not found", and nothing links to it. The home page keeps today's founder form and today's text, and every "For founders" link goes to the home page, as before.
+
+The page's own two wordings (below) never switch the page off: each hides only its own line.
+
+The build log's one line ends with `founder page: PUBLISHED` or `founder page: NOT PUBLISHED`.
+
 ## Settings
 
 | Setting | What it does | When it is empty |
@@ -35,4 +46,4 @@ Each live build prints one line in the build log that names every placeholder st
 
 ## For developers
 
-The page is `src/app/founders/page.tsx` with `src/components/founders/Sections.tsx`. The Summit settings are read in `src/lib/founders.ts`. The placeholders are listed in `src/lib/founder-placeholders.ts`, and `next.config.ts` decides each one's mode once per build. `node --test tests/founders/placeholders.test.mjs` builds the site three ways and checks each.
+The page is `src/app/founders/page.tsx` with `src/components/founders/Sections.tsx`. The Summit settings are read in `src/lib/founders.ts`. The placeholders are listed in `src/lib/founder-placeholders.ts`, and `next.config.ts` decides each one's mode once per build. Whether the page is published is decided in `src/lib/founder-page-switch.ts`, from the value `next.config.ts` builds in. `node --test tests/founders/placeholders.test.mjs` and `node --test tests/founders/switch.test.mjs` each build the site three ways and check each.

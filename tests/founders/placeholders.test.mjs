@@ -5,8 +5,11 @@
 //      browser, and the build log says which items are hidden.
 //   2. Live build, made-up wording set: both show that wording, and the build
 //      log no longer names them.
-//   3. Preview build (VERCEL_ENV=preview), wording not set: both show the drafted text, marked as
-//      a placeholder.
+//   3. Preview build (VERCEL_ENV=preview), wording not set: both show the
+//      drafted text, marked as a placeholder.
+//
+// The live builds set the four sign-up wordings, so the founder page is
+// published on them.
 //
 // Every wording here is made up. Each case builds the site into its own
 // folder, so the ordinary build is left alone.
@@ -35,6 +38,16 @@ const ELIGIBILITY_DRAFT = "For early-stage founders in the United States";
 const WHO_SEES_DRAFT = "Your report goes to you.";
 const MADE_UP_WHO_SEES = "Made-up answer wording for this test only.";
 const MADE_UP_ELIGIBILITY = "Made-up eligibility wording for this test only.";
+
+// The four sign-up wordings, made up. With all four set the new sign-up is ON,
+// so the founder page is published on these live builds (switch.test.mjs
+// covers it while OFF).
+const SIGN_UP_ON = {
+  FOUNDER_AGE_WORDING: "Made-up age line.",
+  FOUNDER_US_WORDING: "Made-up place line.",
+  FOUNDER_PRIVACY_WORDING: "Made-up privacy line, see the Privacy Policy.",
+  FOUNDER_CONFIRMATION_EMAIL_WORDING: "Made-up confirmation line.",
+};
 
 function baseEnv(distDir, extra) {
   return {
@@ -120,7 +133,7 @@ const CASES = [
   {
     name: "live build, wording not set: both hidden, nothing marked as a placeholder",
     distDir: ".next-test-founders-hidden",
-    extra: { VERCEL_ENV: "production" },
+    extra: { VERCEL_ENV: "production", ...SIGN_UP_ON },
     // The sign-up's wordings are not set here either; the line names those too.
     logNames: true,
     present: ["What does it cost?", "Will this get me funded?"],
@@ -132,6 +145,7 @@ const CASES = [
     distDir: ".next-test-founders-final",
     extra: {
       VERCEL_ENV: "production",
+      ...SIGN_UP_ON,
       FOUNDERS_WHO_SEES_WORDING: MADE_UP_WHO_SEES,
       FOUNDERS_ELIGIBILITY_WORDING: MADE_UP_ELIGIBILITY,
     },

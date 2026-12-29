@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FOUNDER_PAGE_ON } from "@/lib/founder-page-switch";
 import { t } from "@/lib/motion";
 import { MAP_OUTLINE } from "./map-outline";
 
@@ -22,11 +23,13 @@ export default function Hero() {
             builds a record that only time can create.
           </p>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+            {/* The founder page when it is published; today's form when not
+                (src/lib/founder-page-switch.ts). */}
             <Link
-              href="/founders"
+              href={FOUNDER_PAGE_ON ? "/founders" : "#join"}
               className="btn-primary w-full px-[22px] py-[13px] sm:w-auto"
             >
-              For founders
+              {FOUNDER_PAGE_ON ? "For founders" : "Join the founder list"}
             </Link>
             <Link href="#how" className="lnk">
               See how it works
@@ -36,7 +39,11 @@ export default function Hero() {
             <span className="mr-1.5 w-full text-[11px] font-bold tracking-[0.16em] text-steel-400 min-[420px]:w-auto">
               WHO ARE YOU?
             </span>
-            <Link href="/founders" className={chipClass}>
+            <Link
+              href={FOUNDER_PAGE_ON ? "/founders" : "#join"}
+              data-role={FOUNDER_PAGE_ON ? undefined : "founder"}
+              className={chipClass}
+            >
               Founder
             </Link>
             <Link href="/programs" className={chipClass}>

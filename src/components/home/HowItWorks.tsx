@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { FOUNDER_PAGE_ON } from "@/lib/founder-page-switch";
 import { t } from "@/lib/motion";
 import Link from "next/link";
 
@@ -41,7 +42,10 @@ const CARDS = [
     label: "YOUR OWN REPORT",
     title: "Founders",
     body: "Your own report and, with consent, a record you build over time.",
-    link: { href: "/founders", text: "See how it works for founders" },
+    // The founder page when it is published; today's form when not.
+    link: FOUNDER_PAGE_ON
+      ? { href: "/founders", text: "See how it works for founders" }
+      : { href: "#join", text: "Join the founder list", role: "founder" },
   },
   {
     label: "AGGREGATE",

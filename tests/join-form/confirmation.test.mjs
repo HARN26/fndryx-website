@@ -88,7 +88,7 @@ const CASES = [
     env: { ...NOTHING_SET, VERCEL_ENV: "production" },
     savesTo: "live",
     logLine:
-      "placeholders hidden: age-tickbox, us-tickbox, privacy-line, confirmation-email, founders-who-sees, founders-eligibility | new founder sign-up: OFF, missing FOUNDER_AGE_WORDING, FOUNDER_US_WORDING, FOUNDER_PRIVACY_WORDING, FOUNDER_CONFIRMATION_EMAIL_WORDING",
+      "placeholders hidden: age-tickbox, us-tickbox, privacy-line, confirmation-email, founders-who-sees, founders-eligibility | new founder sign-up: OFF, missing FOUNDER_AGE_WORDING, FOUNDER_US_WORDING, FOUNDER_PRIVACY_WORDING, FOUNDER_CONFIRMATION_EMAIL_WORDING | founder page: NOT PUBLISHED",
     ...TODAY,
   },
   {
@@ -97,7 +97,7 @@ const CASES = [
     env: { ...NOTHING_SET, ...FORM_FINAL, VERCEL_ENV: "production" },
     savesTo: "live",
     logLine:
-      "placeholders hidden: confirmation-email, founders-who-sees, founders-eligibility | new founder sign-up: OFF, missing FOUNDER_CONFIRMATION_EMAIL_WORDING",
+      "placeholders hidden: confirmation-email, founders-who-sees, founders-eligibility | new founder sign-up: OFF, missing FOUNDER_CONFIRMATION_EMAIL_WORDING | founder page: NOT PUBLISHED",
     ...TODAY,
   },
   {
@@ -106,7 +106,7 @@ const CASES = [
     env: { ...NOTHING_SET, FOUNDER_CONFIRMATION_EMAIL_WORDING: MADE_UP_WORDING, VERCEL_ENV: "production" },
     savesTo: "live",
     logLine:
-      "placeholders hidden: age-tickbox, us-tickbox, privacy-line, founders-who-sees, founders-eligibility | new founder sign-up: OFF, missing FOUNDER_AGE_WORDING, FOUNDER_US_WORDING, FOUNDER_PRIVACY_WORDING",
+      "placeholders hidden: age-tickbox, us-tickbox, privacy-line, founders-who-sees, founders-eligibility | new founder sign-up: OFF, missing FOUNDER_AGE_WORDING, FOUNDER_US_WORDING, FOUNDER_PRIVACY_WORDING | founder page: NOT PUBLISHED",
     ...TODAY,
   },
   {
@@ -115,7 +115,7 @@ const CASES = [
     env: { ...FORM_FINAL, FOUNDER_CONFIRMATION_EMAIL_WORDING: MADE_UP_WORDING, VERCEL_ENV: "production" },
     savesTo: "live",
     // The founder page's own two wordings are not set here.
-    logLine: "placeholders hidden: founders-who-sees, founders-eligibility | new founder sign-up: ON",
+    logLine: "placeholders hidden: founders-who-sees, founders-eligibility | new founder sign-up: ON | founder page: PUBLISHED",
     newForm: true,
     founder: { heading: NEW_HEADING, paragraphs: [NEW_MESSAGE] },
     founderEmail: (sent) => {
@@ -181,12 +181,14 @@ async function startStandIn() {
   return { base, got, close: () => new Promise((r) => server.close(r)) };
 }
 
-async function signUp(browser, site, role) {
+// founderPage: whether /founders is published in this build. While it is
+// not, founders sign up on the home page, as before.
+async function signUp(browser, site, role, founderPage) {
   const page = await browser.newPage();
-  // Founders sign up on /founders; programs and investors on the home page.
-  await page.goto(role === "founder" ? `${site.base}/founders#sign-up` : `${site.base}/#join`);
+  const onFounderPage = role === "founder" && founderPage;
+  await page.goto(onFounderPage ? `${site.base}/founders#sign-up` : `${site.base}/#join`);
   const form = page.locator("form").filter({ has: page.locator("#nm") });
-  if (role !== "founder") await form.locator("#role").selectOption(role);
+  if (!onFounderPage) await form.locator("#role").selectOption(role);
   await form.locator("#nm").fill("Test Person");
   await form.locator("#em").fill("test.person@example.com");
   await form.locator("#co").fill("Example Test Co");
@@ -255,7 +257,7 @@ describe("join form confirmation", () => {
         },
       });
       try {
-        const founder = await signUp(browser, site, "founder");
+        const founder = await signUp(browser, site, "founder", c.newForm);
         assert.equal(founder.newForm, c.newForm, "new founder questions shown");
         assert.equal(founder.heading, c.founder.heading);
         assert.deepEqual(founder.paragraphs, c.founder.paragraphs);
@@ -267,7 +269,7 @@ describe("join form confirmation", () => {
         }
 
         for (const role of ["operator", "capital_provider"]) {
-          const shown = await signUp(browser, site, role);
+          const shown = await signUp(browser, site, role, c.newForm);
           assert.equal(shown.heading, OTHER_HEADING);
           assert.deepEqual(shown.paragraphs, [OTHER_MESSAGE]);
         }

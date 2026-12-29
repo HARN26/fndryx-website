@@ -188,8 +188,8 @@ describe("the built site", () => {
     standIn.state.failSaves = false;
   };
 
-  // The founder form is on /founders (the home page's form is for programs
-  // and investors only).
+  // The founder form is on /founders while the founder page is published (the
+  // new sign-up ON, or a preview). The liveMissing test opens the home page.
   async function openForm(name, { path = "/founders", phone = false } = {}) {
     reset();
     const context = await browser.newContext(
@@ -222,14 +222,17 @@ describe("the built site", () => {
     const lines = built.liveMissing.log.split("\n").filter((l) => l.includes("placeholders hidden"));
     // The founder confirmation e-mail's wording is not set here either.
     assert.deepEqual(lines, [
-      "placeholders hidden: us-tickbox, confirmation-email, founders-who-sees, founders-eligibility | new founder sign-up: OFF, missing FOUNDER_US_WORDING, FOUNDER_CONFIRMATION_EMAIL_WORDING",
+      "placeholders hidden: us-tickbox, confirmation-email, founders-who-sees, founders-eligibility | new founder sign-up: OFF, missing FOUNDER_US_WORDING, FOUNDER_CONFIRMATION_EMAIL_WORDING | founder page: NOT PUBLISHED",
     ]);
     assert.doesNotMatch(browserText(built.liveMissing.dir), /wording to come|Made-up age line/i);
 
-    const { page, form, close } = await openForm("liveMissing", { path: "/founders?src=linkedin-kevin" });
+    const { page, form, close } = await openForm("liveMissing", { path: "/?src=linkedin-kevin" });
+    // The new sign-up is OFF here, so the founder page is not published and
+    // the founder form is on the home page, as today.
+    assert.equal((await fetch(`${site.liveMissing.base}/founders`)).status, 404);
     assert.equal(await form.locator("input[type=checkbox], #nc, #cs, #hf").count(), 0);
     assert.deepEqual(await form.locator("label").allInnerTexts(), [
-      "Full name", "Email", "Company or organization", "Company stage",
+      "Your role", "Full name", "Email", "Company or organization", "Company stage",
     ]);
     assert.equal(await form.locator("button").innerText(), "Join the founder list");
     assert.equal(await form.locator("p").innerText(), "We use this to contact you about FNDRYx. Privacy Policy");
@@ -237,7 +240,7 @@ describe("the built site", () => {
     await form.locator("#st").selectOption("Pre-revenue");
     await send(form);
     await page.getByText("You’re on the list.").waitFor();
-    assert.deepEqual(standIn.got.live, [{ role: "founder", ...PERSON, source: "founders", stage: "Pre-revenue" }]);
+    assert.deepEqual(standIn.got.live, [{ role: "founder", ...PERSON, source: "home", stage: "Pre-revenue" }]);
     await close();
   });
 
@@ -270,7 +273,7 @@ describe("the built site", () => {
   }
 
   test("live, all wording set: the build log says none", () => {
-    assert.match(built.liveFinal.log, /^placeholders hidden: none \| new founder sign-up: ON$/m);
+    assert.match(built.liveFinal.log, /^placeholders hidden: none \| new founder sign-up: ON \| founder page: PUBLISHED$/m);
   });
 
   test("a box left unticked, or a question skipped, is not sent", async () => {

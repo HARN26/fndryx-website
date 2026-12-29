@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import MotionRoot, { type Sequence } from "@/components/MotionRoot";
@@ -11,6 +12,7 @@ import {
   Summit,
   WhatYouGet,
 } from "@/components/founders/Sections";
+import { FOUNDER_PAGE_ON } from "@/lib/founder-page-switch";
 import { readFounderPageSettings } from "@/lib/founders";
 import { baseOpenGraph } from "@/lib/shared-metadata";
 
@@ -41,6 +43,8 @@ const NAV_CTA = { href: "#sign-up", label: "Sign up" };
 const SEQUENCES: Sequence[] = [{ id: "p1", ms: [3600, 3600] }];
 
 export default function FoundersPage() {
+  // Live site, new founder sign-up OFF: the page is not published.
+  if (!FOUNDER_PAGE_ON) notFound();
   const { ticketLink, showSummit } = readFounderPageSettings(process.env);
   return (
     <MotionRoot
