@@ -35,7 +35,7 @@ export const COPY = [
   "5:00", "Happy hour and Founder Mic",
   "Before the day",
   "Reserve your seat. Ticket sales close on Monday, February 22 at 10:00 pm Eastern.",
-  "Finish your assessment by Sunday, February 21 to be seated by your report. Your invitation comes by e-mail from founders@notify.fndryx.io. It takes about 10 minutes.",
+  "Finish your assessment by Sunday, February 21. We use your report to form the tables, so you work with founders facing challenges like yours. Your invitation comes by e-mail from founders@notify.fndryx.io. It takes about 10 minutes.",
   "Confirm your seat by Thursday, February 18. We will ask you by e-mail.",
   "Bring your biggest challenge right now, and what is in your way.",
   "Questions",
