@@ -109,7 +109,7 @@ export function About() {
 const GET = [
   "Two turns on your challenge with your table’s full attention: about 15 minutes, then about 12",
   "A table of four or five founders. Table leads are experienced founders, named on this page as they confirm",
-  "Your own FNDRYx report before the day, if you buy your seat by February 7 and take the assessment by February 19. It is a report, not a rating",
+  "Your own FNDRYx report before the day, if you finish the assessment by Sunday, February 21. It is a report, not a rating",
   "A one-page 90-day plan, written in the room",
   "A founder fireside: one founder on their biggest challenge and the move they made",
   "A happy hour with the wider community, hosted by Midwest House, with the Founder Mic",
@@ -206,11 +206,11 @@ export function TableLeads({
 
 const STEPS: [string, ReactNode][] = [
   [
-    "Buy your seat by Sunday, February 7",
-    " to get your FNDRYx report before the day.",
+    "Reserve your seat.",
+    " Ticket sales close on Monday, February 22 at 10:00 pm Eastern.",
   ],
   [
-    "Take the FNDRYx assessment by Friday, February 19.",
+    "Finish your assessment by Sunday, February 21 to be seated by your report.",
     " Your invitation comes by e-mail from founders@notify.fndryx.io. It takes about 10 minutes.",
   ],
   [
@@ -277,9 +277,9 @@ const QUESTIONS: Question[] = [
       "Your own report from an assessment that takes about 10 minutes: what is in place, what to work on next, and a first step for each. There is no charge to founders for the assessment, the report or check-ins.",
   },
   {
-    question: "What if I buy after February 7?",
+    question: "What if I do not finish my assessment by February 21?",
     answer:
-      "You still get a seat at a table. Your assessment invitation follows on February 25, after the Summit.",
+      "You still get a seat at a table. We seat you without your report, and your report may not reach you before the day.",
   },
   {
     question: "What if I cannot come?",
