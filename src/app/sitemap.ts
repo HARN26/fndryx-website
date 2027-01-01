@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAllSlugs } from "@/lib/blog";
+import { readSummitSettings } from "@/lib/summit";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -18,6 +19,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    // Only while the page is published.
+    ...(readSummitSettings(process.env).ticketLink
+      ? [
+          {
+            url: "https://fndryx.io/summit",
+            lastModified: now,
+            changeFrequency: "weekly" as const,
+            priority: 0.8,
+          },
+        ]
+      : []),
     ...slugs.map((slug) => ({
       url: `https://fndryx.io/blog/${slug}`,
       lastModified: now,

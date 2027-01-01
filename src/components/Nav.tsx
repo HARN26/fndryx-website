@@ -7,8 +7,10 @@ import NavMenu from "./NavMenu";
 // From 1024px the links sit in a row. Below that, the logo, the button and a
 // menu button that opens the links.
 export type NavLink = { href: string; label: string };
+/** The header button. `newTab` is for a link that leaves the site. */
+export type NavCta = NavLink & { newTab?: boolean };
 
-export const HOME_NAV: { links: NavLink[]; cta: NavLink } = {
+export const HOME_NAV: { links: NavLink[]; cta: NavCta } = {
   links: [
     { href: "/#how", label: "How it works" },
     { href: "/#who", label: "Who it’s for" },
@@ -19,6 +21,33 @@ export const HOME_NAV: { links: NavLink[]; cta: NavLink } = {
 
 const linkClass =
   "font-body text-sm font-medium text-steel-300 transition-colors hover:text-steel-100 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-steel-100";
+
+// The button, or a short line in its place (Summit page, once sales close).
+function Cta({
+  cta,
+  closed,
+  className,
+}: {
+  cta: NavCta;
+  closed?: string;
+  className: string;
+}) {
+  if (closed)
+    return (
+      <span className="text-right text-[13px] font-bold leading-tight text-steel-100 sm:text-sm">
+        {closed}
+      </span>
+    );
+  return (
+    <Link
+      href={cta.href}
+      className={className}
+      {...(cta.newTab && { target: "_blank", rel: "noopener noreferrer" })}
+    >
+      {cta.label}
+    </Link>
+  );
+}
 
 function MenuIcon() {
   return (
@@ -43,9 +72,12 @@ function MenuIcon() {
 export default function Nav({
   links = HOME_NAV.links,
   cta = HOME_NAV.cta,
+  ctaClosed,
 }: {
   links?: NavLink[];
-  cta?: NavLink;
+  cta?: NavCta;
+  /** Shown in place of the button. */
+  ctaClosed?: string;
 }) {
   return (
     <header className="border-b border-steel-800 bg-steel-900">
@@ -68,19 +100,20 @@ export default function Nav({
               {l.label}
             </Link>
           ))}
-          <Link href={cta.href} className="btn-primary px-4 py-[9px] text-sm">
-            {cta.label}
-          </Link>
+          <Cta
+            cta={cta}
+            closed={ctaClosed}
+            className="btn-primary px-4 py-[9px] text-sm"
+          />
         </nav>
 
         {/* Phones and tablets: the button plus a menu (works without JavaScript; closes on tap with it) */}
         <div className="flex items-center gap-1.5 lg:hidden">
-          <Link
-            href={cta.href}
+          <Cta
+            cta={cta}
+            closed={ctaClosed}
             className="btn-primary whitespace-nowrap px-2.5 py-[9px] text-[12px] min-[380px]:px-3 min-[380px]:text-[13px] sm:px-4 sm:text-sm"
-          >
-            {cta.label}
-          </Link>
+          />
           <NavMenu>
             <summary
               aria-label="Menu"
